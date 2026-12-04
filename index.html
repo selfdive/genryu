@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENRYU セルフケア Flow Player</title>
+  <link rel="icon" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #f6f8f6;
+      --surface: #ffffff;
+      --surface-alt: #eef3ef;
+      --ink: #1e2923;
+      --muted: #5b6b62;
+      --accent: #3a5a40;
+      --accent-soft: #e2ece4;
+      --border: #d5dfd7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Meiryo UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      color: var(--accent);
+    }
+    .badge {
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .filter-row {
+      margin-bottom: 12px;
+    }
+    .filter-row:last-child {
+      margin-bottom: 0;
+    }
+    .filter-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button.chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    select.dropdown {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+    .player-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 780px) {
+      .player-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .video-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .video-box iframe,
+    .video-box #yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    button.action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.action-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .playlist {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pl-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .pl-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+    .tune-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .tune-field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .tune-field input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    pre.json-out {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.76rem;
+      max-height: 160px;
+      overflow: auto;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>GENRYU セルフケア Flow Player</h1>
+      <span class="badge" id="summary-badge">全38メニュー</span>
+    </header>
+
+    <section class="card">
+      <div class="filter-row">
+        <div class="filter-label"><span>① 大項目：エリア（4択・All対応）</span></div>
+        <div class="btn-group" id="area-group"></div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-label"><span>② 中項目：症状・部位（連動プルダウン・All対応）</span></div>
+        <select class="dropdown" id="category-select"></select>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-label"><span>③ 小項目：アプローチ手法（4択・All対応）</span></div>
+        <div class="btn-group" id="method-group"></div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-label"><span>④ コース：実施ボリューム（3択・All対応）</span></div>
+        <div class="btn-group" id="course-group"></div>
+      </div>
+    </section>
+
+    <section class="card player-grid">
+      <div>
+        <div class="video-box">
+          <div id="yt-player"></div>
+        </div>
+        <div style="margin-top: 8px;">
+          <div id="now-playing-title" style="font-weight: 700; font-size: 0.98rem;"></div>
+          <div id="now-playing-meta" style="font-size: 0.82rem; color: var(--muted);"></div>
+        </div>
+        <div class="controls-bar">
+          <button class="action-btn primary" id="prev-btn">前へ</button>
+          <button class="action-btn primary" id="next-btn">次へ</button>
+          <button class="action-btn" id="replay-btn">区間リピート</button>
+          <button class="action-btn" id="brave-btn">Braveで開く</button>
+          <label style="font-size: 0.84rem; display: inline-flex; align-items: center; gap: 4px;">
+            <input type="checkbox" id="auto-next-chk" checked />
+            次の種目へ自動再生
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <div class="filter-label">
+          <span>自動生成プレイリスト</span>
+          <span id="playlist-count">0件</span>
+        </div>
+        <div class="playlist" id="playlist-box"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="filter-label">
+        <span>タイムスタンプ微調整ワークスペース（Human-in-the-loop）</span>
+        <span id="tune-status" style="color: var(--accent);">localStorage保存有効</span>
+      </div>
+      <div class="tune-grid">
+        <div class="tune-field">
+          <label for="start-sec-input">開始秒（start）</label>
+          <input type="number" id="start-sec-input" min="0" step="1" />
+        </div>
+        <div class="tune-field">
+          <label for="end-sec-input">終了秒（end）</label>
+          <input type="number" id="end-sec-input" min="1" step="1" />
+        </div>
+        <div class="tune-field" style="display: flex; align-items: flex-end; gap: 6px;">
+          <button class="action-btn primary" id="apply-sec-btn" style="flex: 1;">秒数を適用・保存</button>
+          <button class="action-btn" id="reset-sec-btn">初期値に戻す</button>
+        </div>
+      </div>
+      <div class="controls-bar">
+        <button class="action-btn" id="copy-json-btn">調整済みJSONをコピー</button>
+        <button class="action-btn" id="toggle-json-btn">JSON表示切替</button>
+      </div>
+      <pre class="json-out" id="json-preview" style="display: none;"></pre>
+    </section>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    const STORAGE_KEY = "genryu_flow_player_v1";
+    const DEFAULT_SEGMENTS = [
+  {
+    "id": "gen_u_neck_1",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "板状筋・首裏はがしリリース（皮膚はがし＋頭板状筋ほぐし）",
+    "sourceTitle": "ココが固まると頭の位置がズレて「首コリ」＆「頭痛」の原因に。「めまい」にも効果的な「板状筋リリース」",
+    "videoId": "Z-HRK_JE-RQ",
+    "start": 150,
+    "end": 607,
+    "note": "文字起こし確認済(02:30〜10:07 皮膚はがし＆2ステップほぐし)"
+  },
+  {
+    "id": "gen_u_neck_2",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "頭板状筋ストレッチ（左右各15秒×2セット）",
+    "sourceTitle": "ココが固まると頭の位置がズレて「首コリ」＆「頭痛」の原因に。「めまい」にも効果的な「板状筋リリース」",
+    "videoId": "Z-HRK_JE-RQ",
+    "start": 608,
+    "end": 777,
+    "note": "文字起こし確認済(10:08〜12:57 第3ステップ 頭板状筋ストレッチ)"
+  },
+  {
+    "id": "gen_u_neck_3",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "斜角筋・首横筋膜リリース（皮膚持ち上げ＋筋膜リリース）",
+    "sourceTitle": "首を倒すとつまる・つっぱる方へ「斜角筋筋膜リリース」",
+    "videoId": "EkyH4n7DQkQ",
+    "start": 96,
+    "end": 236,
+    "note": "文字起こし確認済(01:36〜03:56 右側 第1・第2ステップ)"
+  },
+  {
+    "id": "gen_u_neck_4",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "斜角筋・収縮→伸長ストレッチ（前/中/後斜角筋・右）",
+    "sourceTitle": "首を倒すとつまる・つっぱる方へ「斜角筋筋膜リリース」",
+    "videoId": "EkyH4n7DQkQ",
+    "start": 237,
+    "end": 437,
+    "note": "文字起こし確認済(03:57〜07:17 右側 第3ステップ ストレッチ)"
+  },
+  {
+    "id": "gen_u_neck_5",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "胸鎖乳突筋・皮膚はがし＆筋肉3ポイントほぐし（左右）",
+    "sourceTitle": "【かんたん】首の前の張りをゆるめる胸鎖乳突筋ストレッチ",
+    "videoId": "Y3fAPmp2w3w",
+    "start": 30,
+    "end": 315,
+    "note": "目次・文字起こし確認済(00:30〜05:15 STEP1皮膚はがし＋STEP2筋肉ほぐし)"
+  },
+  {
+    "id": "gen_u_neck_6",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "胸鎖乳突筋ストレッチ（左右各15秒×2セット）",
+    "sourceTitle": "【かんたん】首の前の張りをゆるめる胸鎖乳突筋ストレッチ",
+    "videoId": "Y3fAPmp2w3w",
+    "start": 315,
+    "end": 500,
+    "note": "目次・文字起こし確認済(05:15〜08:20 STEP3 胸鎖乳突筋ストレッチ)"
+  },
+  {
+    "id": "gen_u_neck_7",
+    "area": "上半身",
+    "category": "首こり・ストレートネック",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "前首・ストレートネック伸長ストレッチ（前頭直筋・頭長筋・頚長筋・胸鎖乳突筋）",
+    "sourceTitle": "ストレートネック・首のつまりが気になる方へ「前首ストレッチ」",
+    "videoId": "3wBkdFrg31k",
+    "start": 82,
+    "end": 696,
+    "note": "文字起こし確認済(01:22〜11:36 4種の前首ストレッチ実施パート)"
+  },
+  {
+    "id": "gen_u_shld_1",
+    "area": "上半身",
+    "category": "肩こり・巻き肩",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "僧帽筋上部・皮膚はがし＆3ポイントリリース",
+    "sourceTitle": "【ガンコな肩コリ】頭痛解消、ストレス解消、首こり解消「僧帽筋リリース」",
+    "videoId": "tn3TwC5YPtk",
+    "start": 105,
+    "end": 578,
+    "note": "文字起こし確認済(01:45〜09:38 皮膚はがし＆3ポイント筋肉ほぐし)"
+  },
+  {
+    "id": "gen_u_shld_2",
+    "area": "上半身",
+    "category": "肩こり・巻き肩",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "僧帽筋上部・首〜肩連動ストレッチ（左右）",
+    "sourceTitle": "【ガンコな肩コリ】頭痛解消、ストレス解消、首こり解消「僧帽筋リリース」",
+    "videoId": "tn3TwC5YPtk",
+    "start": 579,
+    "end": 772,
+    "note": "文字起こし確認済(09:39〜12:52 第3ステップ 僧帽筋ストレッチ)"
+  },
+  {
+    "id": "gen_u_shld_3",
+    "area": "上半身",
+    "category": "肩こり・巻き肩",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "広頚筋・鎖骨下ほぐし＆小胸筋・胸ひらきリリース",
+    "sourceTitle": "【猫背】【巻き肩】丸まった背中と肩をゆるめる「広頚筋＆小胸筋リリース」",
+    "videoId": "CoS3fTYZBGE",
+    "start": 295,
+    "end": 440,
+    "note": "文字起こし確認済(04:55〜07:20 セルフケア実践パート)"
+  },
+  {
+    "id": "gen_u_shld_4",
+    "area": "上半身",
+    "category": "肩こり・巻き肩",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "肩甲下筋・肩甲骨裏リリース＆ストレッチ（右側）",
+    "sourceTitle": "四十肩・五十肩が気になる方へ「肩甲下筋リリース」【シリーズ第１弾】",
+    "videoId": "uN74DPAL2RY",
+    "start": 105,
+    "end": 488,
+    "note": "文字起こし確認済(01:45〜08:08 右側 皮膚はがし〜ほぐし〜ストレッチ)"
+  },
+  {
+    "id": "gen_u_back_1",
+    "area": "上半身",
+    "category": "背中・肩甲骨の張り",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "広背筋・正座前屈ストレッチ（左右・各15秒×2セット）",
+    "sourceTitle": "【ガチガチ背中ストレッチ】ガチガチに固まった背中の筋肉を開放する「背中ストレッチ」",
+    "videoId": "5rdbmDoZNsw",
+    "start": 142,
+    "end": 208,
+    "note": "文字起こし確認済(02:22〜03:28 2つ目 広背筋ストレッチ)"
+  },
+  {
+    "id": "gen_u_back_2",
+    "area": "上半身",
+    "category": "背中・肩甲骨の張り",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "脊柱起立筋・腸肋筋＆最長筋ストレッチ（座位前屈・回旋）",
+    "sourceTitle": "【ガチガチ背中ストレッチ】ガチガチに固まった背中の筋肉を開放する「背中ストレッチ」",
+    "videoId": "5rdbmDoZNsw",
+    "start": 211,
+    "end": 486,
+    "note": "文字起こし確認済(03:31〜08:06 3つ目 腸肋筋・最長筋ストレッチ)"
+  },
+  {
+    "id": "gen_u_back_3",
+    "area": "上半身",
+    "category": "背中・肩甲骨の張り",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "多裂筋・回旋筋（四つ這いねじり）＆腰方形筋ストレッチ",
+    "sourceTitle": "【ガチガチ背中ストレッチ】ガチガチに固まった背中の筋肉を開放する「背中ストレッチ」",
+    "videoId": "5rdbmDoZNsw",
+    "start": 489,
+    "end": 843,
+    "note": "文字起こし確認済(08:09〜14:03 四つ這い回旋＆腰方形筋ストレッチ)"
+  },
+  {
+    "id": "gen_u_back_4",
+    "area": "上半身",
+    "category": "背中・肩甲骨の張り",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "上半身・首〜肩〜胸骨〜背骨（四つ這いねじり）ストレッチ",
+    "sourceTitle": "全身の疲れ・朝のだるさが気になる方へ「全身ストレッチ（上半身編）」",
+    "videoId": "0VNdwbitxjc",
+    "start": 11,
+    "end": 419,
+    "note": "文字起こし確認済(00:11〜06:59 首〜肩〜胸骨〜四つ這い背骨ストレッチ)"
+  },
+  {
+    "id": "gen_u_back_5",
+    "area": "上半身",
+    "category": "背中・肩甲骨の張り",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "後頭下筋群・僧帽筋上部・頭板状筋ストレッチ",
+    "sourceTitle": "【ガチガチの首コリ】ガチガチに凝り固まった首の筋肉をほぐす「首ストレッチ」",
+    "videoId": "-257IP069Zw",
+    "start": 98,
+    "end": 807,
+    "note": "文字起こし確認済(01:38〜13:27 首・後頭下筋群〜頭板状筋ストレッチ)"
+  },
+  {
+    "id": "gen_l_hip_1",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "腰方形筋・皮膚はがし＆腸骨稜付着部リリース",
+    "sourceTitle": "【業界初】お尻の痛み（殿部痛）、すべり症、反り腰を改善する「腰方形筋＆腸腰靭帯リリース」",
+    "videoId": "O0c108U7QXo",
+    "start": 82,
+    "end": 274,
+    "note": "文字起こし確認済(01:22〜04:34 第1・第2ステップ 皮膚はがし＆腰方形筋ほぐし)"
+  },
+  {
+    "id": "gen_l_hip_2",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "エクササイズ（整え）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "腸腰靭帯・回旋＆股関節内旋リリース運動",
+    "sourceTitle": "【業界初】お尻の痛み（殿部痛）、すべり症、反り腰を改善する「腰方形筋＆腸腰靭帯リリース」",
+    "videoId": "O0c108U7QXo",
+    "start": 275,
+    "end": 574,
+    "note": "文字起こし確認済(04:35〜09:34 第3ステップ 腸腰靭帯リリース運動)"
+  },
+  {
+    "id": "gen_l_hip_3",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "大腿直筋・腸腰筋・小殿筋（股関節前面3筋）リリース",
+    "sourceTitle": "股関節を曲げるとつまる・痛む方へ「大腿直筋・小殿筋・腸腰筋・深部外旋六筋リリース」",
+    "videoId": "IOyq7O8KafE",
+    "start": 318,
+    "end": 622,
+    "note": "文字起こし確認済(05:18〜10:22 第2ステップ 筋肉ほぐし)"
+  },
+  {
+    "id": "gen_l_hip_4",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "お尻深層（梨状筋・大腿方形筋・大殿筋・中殿筋・小殿筋）ストレッチ",
+    "sourceTitle": "ガチガチのお尻・股関節のかたさが気になる方へ「お尻ストレッチ」｜綜合整体 GENRYU（大分市）",
+    "videoId": "KPz58MtoALQ",
+    "start": 86,
+    "end": 584,
+    "note": "文字起こし確認済(01:26〜09:44 お尻・股関節インナーマッスルストレッチ)"
+  },
+  {
+    "id": "gen_l_hip_5",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "ハムストリングス・皮膚はがし＆内側/外側ほぐし",
+    "sourceTitle": "腰が重い・前かがみがつらい方へ｜太ももの裏（ハムストリングス）の伸ばし方｜綜合整体 GENRYU（大分市）",
+    "videoId": "W1iSSIcPxF0",
+    "start": 410,
+    "end": 555,
+    "note": "文字起こし確認済(06:50〜09:15 第1・第2ステップ 皮膚はがし＆ほぐし)"
+  },
+  {
+    "id": "gen_l_hip_6",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "ハムストリングス・仰向け膝伸ばしストレッチ",
+    "sourceTitle": "腰が重い・前かがみがつらい方へ｜太ももの裏（ハムストリングス）の伸ばし方｜綜合整体 GENRYU（大分市）",
+    "videoId": "W1iSSIcPxF0",
+    "start": 556,
+    "end": 600,
+    "note": "文字起こし確認済(09:16〜10:00 第3ステップ ハムストリングスストレッチ)"
+  },
+  {
+    "id": "gen_l_hip_7",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "エクササイズ（整え）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "腸腰筋・股関節つまり解消＆曲げ込みエクササイズ",
+    "sourceTitle": "【股関節のつまり】股関節の痛み・腰痛が気になる方へ「腸腰筋エクササイズ」",
+    "videoId": "oTdNW9WUCM0",
+    "start": 427,
+    "end": 734,
+    "note": "文字起こし確認済(07:07〜12:14 腸腰筋筋トレ＆股関節曲げ込み練習)"
+  },
+  {
+    "id": "gen_l_hip_8",
+    "area": "下半身",
+    "category": "腰痛・お尻・股関節",
+    "method": "エクササイズ（整え）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "反り腰・腸腰筋/大腿直筋/脊柱起立筋ストレッチ＋ブリッジ/プランク",
+    "sourceTitle": "【反り腰】反り腰・出っ尻が気になる方へ｜厳選エクササイズ５選",
+    "videoId": "cplEeFjxrTg",
+    "start": 81,
+    "end": 651,
+    "note": "文字起こし確認済(01:21〜10:51 第1・第2ステップ ストレッチ＆筋トレ)"
+  },
+  {
+    "id": "gen_l_knee_1",
+    "area": "下半身",
+    "category": "膝痛・太ももまわり",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "膝窩筋（しつかきん）・膝裏皮膚はがし＆筋腹リリース",
+    "sourceTitle": "【膝裏の痛み＆つまり感】が気になる方へ「膝窩筋リリース」｜綜合整体 GENRYU（大分市）",
+    "videoId": "631AI7P0l-0",
+    "start": 97,
+    "end": 374,
+    "note": "文字起こし確認済(01:37〜06:14 第1・第2ステップ 皮膚はがし＆膝窩筋ほぐし)"
+  },
+  {
+    "id": "gen_l_knee_2",
+    "area": "下半身",
+    "category": "膝痛・太ももまわり",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "膝窩筋・圧迫しながらの膝伸展ストレッチ（10回）",
+    "sourceTitle": "【膝裏の痛み＆つまり感】が気になる方へ「膝窩筋リリース」｜綜合整体 GENRYU（大分市）",
+    "videoId": "631AI7P0l-0",
+    "start": 376,
+    "end": 489,
+    "note": "文字起こし確認済(06:16〜08:09 第3ステップ 膝窩筋ストレッチ)"
+  },
+  {
+    "id": "gen_l_knee_3",
+    "area": "下半身",
+    "category": "膝痛・太ももまわり",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "外側広筋＆腸脛靭帯・太もも外張りリリース",
+    "sourceTitle": "【太ももの外張り】ガチガチの太ももの外張りを改善する「外側広筋＆腸脛靭帯リリース」",
+    "videoId": "ATuHWmAtloc",
+    "start": 95,
+    "end": 637,
+    "note": "文字起こし確認済(01:35〜10:37 第1・第2ステップ 皮膚はがし＆ほぐし)"
+  },
+  {
+    "id": "gen_l_knee_4",
+    "area": "下半身",
+    "category": "膝痛・太ももまわり",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "大腿四頭筋・前もも/内側広筋/外側広筋ストレッチ",
+    "sourceTitle": "【ガチガチの太もも】盛り上がった太ももの張りを改善する「四頭筋ストレッチ」",
+    "videoId": "RzfGj2aDTck",
+    "start": 84,
+    "end": 523,
+    "note": "文字起こし確認済(01:24〜08:43 四頭筋ストレッチ実施パート)"
+  },
+  {
+    "id": "gen_l_knee_5",
+    "area": "下半身",
+    "category": "膝痛・太ももまわり",
+    "method": "エクササイズ（整え）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "内転筋・内もも＆股関節可動域エクササイズ5種",
+    "sourceTitle": "【ガチガチの内もも】腰痛・坐骨神経痛が気になる方へ「内転筋エクササイズ」｜綜合整体 GENRYU（大分市）",
+    "videoId": "Kq02oRDex20",
+    "start": 61,
+    "end": 502,
+    "note": "文字起こし確認済(01:01〜08:22 5種の内転筋エクササイズ)"
+  },
+  {
+    "id": "gen_l_knee_6",
+    "area": "下半身",
+    "category": "膝痛・太ももまわり",
+    "method": "エクササイズ（整え）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "大腿神経＆閉鎖神経・前もも/内もも神経リセット",
+    "sourceTitle": "太ももの前・内側の痛みやしびれが気になる方へ「大腿神経／閉鎖神経リセット」｜綜合整体 GENRYU（大分市）",
+    "videoId": "hmoKiLSaExk",
+    "start": 143,
+    "end": 580,
+    "note": "文字起こし確認済(02:23〜09:40 第1・第2ステップ 神経リセット運動)"
+  },
+  {
+    "id": "gen_l_foot_1",
+    "area": "下半身",
+    "category": "ふくらはぎ・足首・足裏",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "前脛骨筋・長趾伸筋・骨間膜リリース（すね＆足首）",
+    "sourceTitle": "【超固い方向け】「しゃがめない」ほど固い足首に「脛リリース」｜綜合整体 GENRYU（大分市）",
+    "videoId": "Ow9dkq648Xo",
+    "start": 123,
+    "end": 983,
+    "note": "文字起こし確認済(02:03〜16:23 第1・第2ステップ 皮膚はがし＆筋・骨間膜ほぐし)"
+  },
+  {
+    "id": "gen_l_foot_2",
+    "area": "下半身",
+    "category": "ふくらはぎ・足首・足裏",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "すね前側ストレッチ＆距骨押し込み足首可動域ケア",
+    "sourceTitle": "【超固い方向け】「しゃがめない」ほど固い足首に「脛リリース」",
+    "videoId": "Ow9dkq648Xo",
+    "start": 986,
+    "end": 1314,
+    "note": "文字起こし確認済(16:26〜21:54 第3ステップ ストレッチ＆距骨押し込み)"
+  },
+  {
+    "id": "gen_l_foot_3",
+    "area": "下半身",
+    "category": "ふくらはぎ・足首・足裏",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "足先・足裏・くるぶし・ふくらはぎ新リンパマッサージ",
+    "sourceTitle": "【足先の冷え】足の末端冷え性の血行とリンパの流れを改善する「新リンパマッサージ」",
+    "videoId": "9AlKKgbEYck",
+    "start": 71,
+    "end": 756,
+    "note": "文字起こし確認済(01:11〜12:36 第1〜第3ステップ 新リンパケア)"
+  },
+  {
+    "id": "gen_l_foot_4",
+    "area": "下半身",
+    "category": "ふくらはぎ・足首・足裏",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "下半身（腸腰筋・ハム・前もも・内もも・お尻）ストレッチ",
+    "sourceTitle": "【下半身が固くて疲れがたまり、足がむくんで辛い方、必見】下半身にたまった老廃物を流し、張りやコリ、だるさを取り除く「下半身ストレッチ」【大分県大分市 綜合整体 GENRYU 】",
+    "videoId": "zZf8aRe_T0o",
+    "start": 11,
+    "end": 488,
+    "note": "文字起こし確認済(00:11〜08:08 下半身ストレッチ実施パート)"
+  },
+  {
+    "id": "gen_l_foot_5",
+    "area": "下半身",
+    "category": "ふくらはぎ・足首・足裏",
+    "method": "エクササイズ（整え）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "後脛骨筋・リリース＆ストレッチ＆つま先立ち筋トレ",
+    "sourceTitle": "【扁平足】落ち込んだ土踏まずが気になる方へ「後脛骨筋エクササイズ」｜綜合整体 GENRYU（大分市）",
+    "videoId": "NzKfe-VL-BY",
+    "start": 83,
+    "end": 616,
+    "note": "文字起こし確認済(01:23〜10:16 第1〜第4ステップ 後脛骨筋ケア)"
+  },
+  {
+    "id": "gen_w_auto_1",
+    "area": "全身・自律神経",
+    "category": "自律神経・全身リセット",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "背骨まわし・自律神経リズムストレッチ6選（座位＆寝姿勢）",
+    "sourceTitle": "【自律神経】自律神経の乱れやリズムを整える「背骨ストレッチ６選」〜背骨が固いと自律神経の乱れ。【大分市 腰痛治療家 GENRYU ( 安部元隆 )】",
+    "videoId": "15-Qn362NdI",
+    "start": 95,
+    "end": 513,
+    "note": "文字起こし確認済(01:35〜08:33 6種の背骨ストレッチ実施パート)"
+  },
+  {
+    "id": "gen_w_auto_2",
+    "area": "全身・自律神経",
+    "category": "自律神経・全身リセット",
+    "method": "はがし（リリース）",
+    "courses": [
+      "Standard",
+      "All"
+    ],
+    "title": "胸骨マッサージ（自律神経・胸郭＆背骨連動ほぐし）",
+    "sourceTitle": "【自律神経】夏バテ、全身疲労、カラダのだるさ、睡眠不足、頭痛、胃痛に効く自律神経ストレッチ",
+    "videoId": "a6ai7V6LiMA",
+    "start": 78,
+    "end": 198,
+    "note": "文字起こし確認済(01:18〜03:18 準備体操 胸骨マッサージ)"
+  },
+  {
+    "id": "gen_w_auto_3",
+    "area": "全身・自律神経",
+    "category": "自律神経・全身リセット",
+    "method": "ストレッチ（伸長）",
+    "courses": [
+      "Quick",
+      "Standard",
+      "All"
+    ],
+    "title": "自律神経リセット7種ストレッチ（首・胸鎖乳突筋・体側・背筋・骨盤）",
+    "sourceTitle": "【自律神経】夏バテ、全身疲労、カラダのだるさ、睡眠不足、頭痛、胃痛に効く自律神経ストレッチ",
+    "videoId": "a6ai7V6LiMA",
+    "start": 204,
+    "end": 920,
+    "note": "文字起こし確認済(03:24〜15:20 7種の自律神経ストレッチ実施パート)"
+  }
+];
+
+    const AREAS = ["All", "上半身", "下半身", "全身・自律神経"];
+    const CATEGORIES_BY_AREA = {
+      "All": [
+        "All",
+        "首こり・ストレートネック",
+        "肩こり・巻き肩",
+        "背中・肩甲骨の張り",
+        "腰痛・お尻・股関節",
+        "膝痛・太ももまわり",
+        "ふくらはぎ・足首・足裏",
+        "自律神経・全身リセット"
+      ],
+      "上半身": ["All", "首こり・ストレートネック", "肩こり・巻き肩", "背中・肩甲骨の張り"],
+      "下半身": ["All", "腰痛・お尻・股関節", "膝痛・太ももまわり", "ふくらはぎ・足首・足裏"],
+      "全身・自律神経": ["All", "自律神経・全身リセット"]
+    };
+    const METHODS = ["All", "はがし（リリース）", "ストレッチ（伸長）", "エクササイズ（整え）"];
+    const COURSES = ["Quick", "Standard", "All"];
+
+    let segments = loadSegments();
+    let state = {
+      area: "All",
+      category: "All",
+      method: "All",
+      course: "Standard",
+      playlist: [],
+      currentIndex: 0
+    };
+    let ytPlayer = null;
+    let ytReady = false;
+    let monitorTimer = null;
+
+    function loadSegments() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_SEGMENTS);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {}
+      return structuredClone(DEFAULT_SEGMENTS);
+    }
+
+    function saveSegments() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(segments));
+      renderJsonPreview();
+    }
+
+    function formatSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function buildFilterUI() {
+      const areaGroup = document.getElementById("area-group");
+      areaGroup.innerHTML = "";
+      AREAS.forEach(a => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.area === a ? " active" : "");
+        btn.textContent = a === "All" ? "All（全身）" : a;
+        btn.onclick = () => {
+          state.area = a;
+          const validCats = CATEGORIES_BY_AREA[a] || ["All"];
+          if (!validCats.includes(state.category)) state.category = "All";
+          buildFilterUI();
+          rebuildPlaylist(true);
+        };
+        areaGroup.appendChild(btn);
+      });
+
+      const catSelect = document.getElementById("category-select");
+      const cats = CATEGORIES_BY_AREA[state.area] || ["All"];
+      catSelect.innerHTML = "";
+      cats.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c === "All" ? "All（選択エリア内の全症状・部位）" : c;
+        if (state.category === c) opt.selected = true;
+        catSelect.appendChild(opt);
+      });
+      catSelect.onchange = (e) => {
+        state.category = e.target.value;
+        rebuildPlaylist(true);
+      };
+
+      const methodGroup = document.getElementById("method-group");
+      methodGroup.innerHTML = "";
+      METHODS.forEach(m => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.method === m ? " active" : "");
+        btn.textContent = m === "All" ? "All（全手法）" : m;
+        btn.onclick = () => {
+          state.method = m;
+          buildFilterUI();
+          rebuildPlaylist(true);
+        };
+        methodGroup.appendChild(btn);
+      });
+
+      const courseGroup = document.getElementById("course-group");
+      courseGroup.innerHTML = "";
+      COURSES.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.course === c ? " active" : "");
+        const labelMap = {
+          "Quick": "Quick（約2〜3分）",
+          "Standard": "Standard（約5〜7分）",
+          "All": "All（条件一致の全種目）"
+        };
+        btn.textContent = labelMap[c] || c;
+        btn.onclick = () => {
+          state.course = c;
+          buildFilterUI();
+          rebuildPlaylist(true);
+        };
+        courseGroup.appendChild(btn);
+      });
+    }
+
+    function rebuildPlaylist(autoPlay = false) {
+      let filtered = segments.filter(seg => {
+        if (state.area !== "All" && seg.area !== state.area) return false;
+        if (state.category !== "All" && seg.category !== state.category) return false;
+        if (state.method !== "All" && seg.method !== state.method) return false;
+        return true;
+      });
+
+      const grouped = [];
+      const seenVid = new Set();
+      filtered.forEach(item => {
+        if (!seenVid.has(item.videoId)) {
+          seenVid.add(item.videoId);
+          grouped.push(...filtered.filter(x => x.videoId === item.videoId));
+        }
+      });
+
+      if (state.course === "Quick") {
+        filtered = grouped.slice(0, 2);
+      } else if (state.course === "Standard") {
+        filtered = grouped.slice(0, 4);
+      } else {
+        filtered = grouped;
+      }
+
+      state.playlist = filtered;
+      state.currentIndex = 0;
+      renderPlaylist();
+      loadCurrentSegment(autoPlay);
+    }
+
+    function renderPlaylist() {
+      const box = document.getElementById("playlist-box");
+      document.getElementById("playlist-count").textContent = `${state.playlist.length}件`;
+      document.getElementById("summary-badge").textContent = `全${segments.length}メニュー収録`;
+      box.innerHTML = "";
+
+      if (state.playlist.length === 0) {
+        box.innerHTML = `<div style="padding: 12px; color: var(--muted);">条件に一致するメニューがありません。「All」を選択してお試しください。</div>`;
+        return;
+      }
+
+      state.playlist.forEach((seg, idx) => {
+        const div = document.createElement("div");
+        div.className = "pl-item" + (idx === state.currentIndex ? " active" : "");
+        const dur = Math.max(0, seg.end - seg.start);
+        div.innerHTML = `
+          <div>
+            <div>${idx + 1}. ${seg.title}</div>
+            <div style="font-size: 0.76rem; color: var(--muted);">${seg.category} / ${seg.method}</div>
+          </div>
+          <div style="white-space: nowrap; font-size: 0.78rem; color: var(--accent);">
+            ${formatSec(seg.start)}–${formatSec(seg.end)} (${dur}秒)
+          </div>
+        `;
+        div.onclick = () => {
+          state.currentIndex = idx;
+          renderPlaylist();
+          loadCurrentSegment(true);
+        };
+        box.appendChild(div);
+      });
+    }
+
+    function loadCurrentSegment(shouldPlay = false) {
+      const seg = state.playlist[state.currentIndex];
+      const titleEl = document.getElementById("now-playing-title");
+      const metaEl = document.getElementById("now-playing-meta");
+      const startInp = document.getElementById("start-sec-input");
+      const endInp = document.getElementById("end-sec-input");
+
+      if (!seg) {
+        titleEl.textContent = "再生対象がありません";
+        metaEl.textContent = "";
+        return;
+      }
+
+      titleEl.textContent = seg.title;
+      metaEl.textContent = `${seg.area} ＞ ${seg.category} ＞ ${seg.method} | 区間: ${formatSec(seg.start)}〜${formatSec(seg.end)} (${seg.end - seg.start}秒)`;
+      startInp.value = seg.start;
+      endInp.value = seg.end;
+
+      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+        if (shouldPlay) {
+          ytPlayer.loadVideoById({ videoId: seg.videoId, startSeconds: seg.start, endSeconds: seg.end });
+        } else {
+          ytPlayer.cueVideoById({ videoId: seg.videoId, startSeconds: seg.start, endSeconds: seg.end });
+        }
+      }
+      startMonitor();
+    }
+
+    function startMonitor() {
+      if (monitorTimer) clearInterval(monitorTimer);
+      monitorTimer = setInterval(() => {
+        const seg = state.playlist[state.currentIndex];
+        if (!seg || !ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        const cur = ytPlayer.getCurrentTime();
+        if (cur >= seg.end - 0.2) {
+          const autoNext = document.getElementById("auto-next-chk").checked;
+          if (autoNext && state.currentIndex + 1 < state.playlist.length) {
+            state.currentIndex += 1;
+            renderPlaylist();
+            loadCurrentSegment(true);
+          } else {
+            ytPlayer.pauseVideo();
+          }
+        }
+      }, 400);
+    }
+
+    function onYouTubeIframeAPIReady() {
+      const first = state.playlist[0] || segments[0];
+      ytPlayer = new YT.Player("yt-player", {
+        videoId: first.videoId,
+        playerVars: {
+          start: first.start,
+          end: first.end,
+          rel: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            startMonitor();
+          }
+        }
+      });
+    }
+
+    document.getElementById("prev-btn").onclick = () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderPlaylist();
+        loadCurrentSegment(true);
+      }
+    };
+
+    document.getElementById("next-btn").onclick = () => {
+      if (state.currentIndex + 1 < state.playlist.length) {
+        state.currentIndex += 1;
+        renderPlaylist();
+        loadCurrentSegment(true);
+      }
+    };
+
+    document.getElementById("replay-btn").onclick = () => {
+      loadCurrentSegment(true);
+    };
+
+    document.getElementById("brave-btn").onclick = () => {
+      const seg = state.playlist[state.currentIndex] || segments[0];
+      const ytUrl = `https://www.youtube.com/watch?v=${seg.videoId}&t=${seg.start}s`;
+      const braveIntent = `intent://www.youtube.com/watch?v=${seg.videoId}&t=${seg.start}s#Intent;scheme=https;package=com.brave.browser;end`;
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      window.open(isAndroid ? braveIntent : ytUrl, "_blank", "noopener");
+    };
+
+    document.getElementById("apply-sec-btn").onclick = () => {
+      const seg = state.playlist[state.currentIndex];
+      if (!seg) return;
+      const newStart = Math.max(0, parseInt(document.getElementById("start-sec-input").value, 10) || 0);
+      const newEnd = Math.max(newStart + 1, parseInt(document.getElementById("end-sec-input").value, 10) || (newStart + 30));
+      seg.start = newStart;
+      seg.end = newEnd;
+      const masterIdx = segments.findIndex(x => x.id === seg.id);
+      if (masterIdx >= 0) {
+        segments[masterIdx].start = newStart;
+        segments[masterIdx].end = newEnd;
+      }
+      saveSegments();
+      renderPlaylist();
+      loadCurrentSegment(true);
+      document.getElementById("tune-status").textContent = `保存済 (${newStart}s〜${newEnd}s)`;
+    };
+
+    document.getElementById("reset-sec-btn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      segments = structuredClone(DEFAULT_SEGMENTS);
+      renderJsonPreview();
+      rebuildPlaylist(false);
+      document.getElementById("tune-status").textContent = "初期値に復元しました";
+    };
+
+    document.getElementById("copy-json-btn").onclick = async () => {
+      const text = JSON.stringify(segments, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("tune-status").textContent = "調整済みJSONをクリップボードにコピーしました";
+      } catch (e) {
+        document.getElementById("json-preview").style.display = "block";
+        document.getElementById("tune-status").textContent = "下のプレビューから手動コピーしてください";
+      }
+    };
+
+    document.getElementById("toggle-json-btn").onclick = () => {
+      const pre = document.getElementById("json-preview");
+      pre.style.display = pre.style.display === "none" ? "block" : "none";
+      renderJsonPreview();
+    };
+
+    function renderJsonPreview() {
+      document.getElementById("json-preview").textContent = JSON.stringify(segments, null, 2);
+    }
+
+    buildFilterUI();
+    rebuildPlaylist(false);
+    renderJsonPreview();
+  </script>
+</body>
+</html>
