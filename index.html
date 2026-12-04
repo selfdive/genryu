@@ -1,1320 +1,1212 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GENRYU セルフケア Flow Player</title>
-  <link rel="icon" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GENRYU Flow Player</title>
+
+  <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 (小文字 icon.png) -->
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="GENRYU Flow">
+
+  <!-- YouTube 埋め込みエラー対策 -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <!-- Google Fonts: Shippori Mincho & Zen Kaku Gothic New -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#F7F5F0',
+            card: '#FFFFFF',
+            sand: '#E4E0D8',
+            sage: '#4A6B5D',
+            sageDark: '#3B574B',
+            sageLight: '#EBF0ED',
+            ink: '#2C2A27',
+            muted: '#6E6A63'
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --bg: #f6f8f6;
-      --surface: #ffffff;
-      --surface-alt: #eef3ef;
-      --ink: #1e2923;
-      --muted: #5b6b62;
-      --accent: #3a5a40;
-      --accent-soft: #e2ece4;
-      --border: #d5dfd7;
+    /* 全UI要素へのフォント統一 */
+    body, button, input, select, textarea, span, p, div, a, label, li, code, pre {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Hiragino Sans", "Meiryo UI", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
+
+    /* 見出し・タイトル用明朝体 */
+    h1, h2, .font-serif-title {
+      font-family: 'Shippori Mincho', serif;
     }
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 16px;
+
+    /* タイマー数値の等幅表示 */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .header-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    h1 {
-      font-size: 1.2rem;
-      margin: 0;
-      color: var(--accent);
-    }
-    .badge {
-      font-size: 0.8rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .mode-switch {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .mode-btn {
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .filter-row {
-      margin-bottom: 12px;
-    }
-    .filter-row:last-child {
-      margin-bottom: 0;
-    }
-    .filter-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    button.chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    button.chip.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    select.dropdown {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.92rem;
-    }
-    .player-grid {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 780px) {
-      .player-grid {
-        grid-template-columns: 1fr;
+
+    /* 秒数微調整モード時：PC/横画面では左右並置・スマホ縦画面では動画上部固定 */
+    @media (min-width: 900px) {
+      .tuner-workspace-active {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+      .tuner-video-sticky {
+        position: sticky;
+        top: 5rem;
       }
     }
-    .video-box {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%;
-      background: #000;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .video-box iframe,
-    .video-box #yt-player {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 10px;
-    }
-    button.action-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--ink);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    button.action-btn.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .mobile-brave-wrap {
-      margin-top: 10px;
-      display: none;
-    }
-    @media (max-width: 780px), (pointer: coarse) {
-      .mobile-brave-wrap {
-        display: block;
+
+    @media (max-width: 899px) {
+      .tuner-video-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 30;
       }
     }
-    .playlist {
-      max-height: 360px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .pl-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      cursor: pointer;
-      background: var(--surface);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.86rem;
+    ::-webkit-scrollbar-track {
+      background: #F7F5F0;
     }
-    .pl-item.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      font-weight: 600;
+    ::-webkit-scrollbar-thumb {
+      background: #D4CFC5;
+      border-radius: 9999px;
     }
-    #tune-workspace {
-      display: none;
-    }
-    #tune-workspace.active {
-      display: block;
-    }
-    .tune-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .tune-field label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .tune-field input {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    pre.json-out {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.76rem;
-      max-height: 160px;
-      overflow: auto;
-      margin-top: 8px;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4A6B5D;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="header-left">
-        <h1>GENRYU セルフケア Flow Player</h1>
-        <span class="badge" id="summary-badge">全38メニュー</span>
-      </div>
-      <div class="mode-switch" role="group" aria-label="モード切替">
-        <button class="mode-btn active" id="player-mode-btn">プレイヤーモード</button>
-        <button class="mode-btn" id="tune-mode-btn">秒数調整モード</button>
-      </div>
-    </header>
+<body class="bg-linen text-ink antialiased min-h-screen flex flex-col selection:bg-sageLight selection:text-sage">
 
-    <section class="card">
-      <div class="filter-row">
-        <div class="filter-label"><span>① 大項目：エリア（4択・All対応）</span></div>
-        <div class="btn-group" id="area-group"></div>
+  <!-- ヘッダー -->
+  <header class="bg-card/90 backdrop-blur-sm border-b border-sand sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- 左側：アプリロゴ・タイトル -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-2.5 4-6 6.5-6 10.5a6 6 0 0012 0C18 9.5 14.5 7 12 3z" />
+          </svg>
+        </div>
+        <h1 class="font-serif-title text-lg sm:text-xl font-bold tracking-wide text-ink truncate">
+          GENRYU Flow Player
+        </h1>
       </div>
 
-      <div class="filter-row">
-        <div class="filter-label"><span>② 中項目：症状・部位（連動プルダウン・All対応）</span></div>
-        <select class="dropdown" id="category-select"></select>
-      </div>
+      <!-- 右側：モード切替 ＋ デバイス限定「Braveで開く」ボタン -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="toggle-tuner-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-sand bg-linen text-ink hover:border-sage transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span id="toggle-tuner-label">秒数微調整</span>
+        </button>
 
-      <div class="filter-row">
-        <div class="filter-label"><span>③ 小項目：アプローチ手法（4択・All対応）</span></div>
-        <div class="btn-group" id="method-group"></div>
+        <!-- iOS / Android のスマホ・タブレットでのみ JS で表示 -->
+        <button
+          id="open-brave-btn"
+          type="button"
+          class="hidden px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage text-white hover:bg-sageDark transition items-center gap-1.5"
+          title="広告ブロック対応のBraveブラウザで開く"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2zm0 4.3l3.6 2.1-.8 4.1L12 14.8l-2.8-2.3-.8-4.1L12 6.3z"/>
+          </svg>
+          <span>Braveで開く</span>
+        </button>
       </div>
+    </div>
+  </header>
 
-      <div class="filter-row">
-        <div class="filter-label"><span>④ コース：実施ボリューム（3択・All対応）</span></div>
-        <div class="btn-group" id="course-group"></div>
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- 4階層フィルターカード（すべて10項目以下・全軸All対応） -->
+    <section class="bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <!-- 1. 大項目：エリア（4択） -->
+        <div class="md:col-span-6 space-y-1.5">
+          <label class="block text-xs font-bold text-muted tracking-wider">1. エリアを選ぶ</label>
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="エリア選択">
+            <button type="button" data-area="All" class="area-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-sage text-white border-sage">All</button>
+            <button type="button" data-area="上半身" class="area-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">上半身</button>
+            <button type="button" data-area="下半身" class="area-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">下半身</button>
+            <button type="button" data-area="全身・自律神経" class="area-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage truncate">自律神経</button>
+          </div>
+        </div>
+
+        <!-- 2. 中項目：症状・部位（連動プルダウン・最大8択） -->
+        <div class="md:col-span-6 space-y-1.5">
+          <label for="category-select" class="block text-xs font-bold text-muted tracking-wider">2. 症状・部位を選ぶ</label>
+          <select
+            id="category-select"
+            class="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-medium bg-linen border border-sand text-ink focus:outline-none focus:border-sage"
+          ></select>
+        </div>
+
+        <!-- 3. 小項目：アプローチ手法（4択） -->
+        <div class="md:col-span-6 space-y-1.5">
+          <label class="block text-xs font-bold text-muted tracking-wider">3. アプローチ手法</label>
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="手法選択">
+            <button type="button" data-method="All" class="method-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-sage text-white border-sage">All</button>
+            <button type="button" data-method="はがし（リリース）" class="method-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">はがし</button>
+            <button type="button" data-method="ストレッチ（伸長）" class="method-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">ストレッチ</button>
+            <button type="button" data-method="エクササイズ（整え）" class="method-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">整え運動</button>
+          </div>
+        </div>
+
+        <!-- 4. コースボリューム（Quick / Standard / All） -->
+        <div class="md:col-span-6 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-muted tracking-wider">4. コース（種目数）</label>
+            <span id="course-total-summary" class="text-xs font-medium text-sage tabular-nums">全4種目</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2" role="group" aria-label="コース選択">
+            <button type="button" data-course="quick" class="course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">Quick</button>
+            <button type="button" data-course="standard" class="course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-sage text-white border-sage">Standard</button>
+            <button type="button" data-course="all" class="course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage">All</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="card player-grid">
-      <div>
-        <div class="video-box">
-          <div id="yt-player"></div>
-        </div>
-        <div style="margin-top: 8px;">
-          <div id="now-playing-title" style="font-weight: 700; font-size: 0.98rem;"></div>
-          <div id="now-playing-meta" style="font-size: 0.82rem; color: var(--muted);"></div>
-        </div>
-        <div class="controls-bar">
-          <button class="action-btn primary" id="prev-btn">前へ</button>
-          <button class="action-btn primary" id="next-btn">次へ</button>
-          <button class="action-btn" id="replay-btn">区間リピート</button>
-          <label style="font-size: 0.84rem; display: inline-flex; align-items: center; gap: 4px;">
-            <input type="checkbox" id="auto-next-chk" checked />
-            次の種目へ自動再生
-          </label>
-        </div>
-        <div class="mobile-brave-wrap">
-          <button class="action-btn" id="brave-btn">Braveで開く</button>
+    <!-- ワークスペース（通常時は1カラム／秒数微調整時は動画＋調整パネルの並置） -->
+    <div id="workspace-container" class="space-y-5">
+
+      <!-- 左（または上部）カラム：動画プレーヤー＆コントロール -->
+      <div id="player-column" class="space-y-4">
+        <div class="bg-card rounded-2xl border border-sand overflow-hidden">
+          <!-- 現在の種目ヘッダー -->
+          <div class="px-4 sm:px-6 py-3.5 border-b border-sand flex flex-wrap items-center justify-between gap-2 bg-card">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="current-step-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sageLight text-sage tabular-nums">
+                  1 / 4
+                </span>
+                <span id="current-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-linen text-muted border border-sand">
+                  首こり・ストレートネック
+                </span>
+                <span id="current-method-badge" class="text-xs text-muted">
+                  はがし（リリース）
+                </span>
+              </div>
+              <h2 id="current-title" class="font-serif-title text-base sm:text-lg font-bold text-ink truncate pt-0.5">
+                板状筋・首裏はがしリリース
+              </h2>
+            </div>
+
+            <!-- 残り時間カウンター -->
+            <div class="text-right shrink-0">
+              <span class="block text-[11px] text-muted">この種目の残り</span>
+              <span id="segment-remaining-time" class="text-lg sm:text-xl font-bold text-sage tabular-nums">
+                07:37
+              </span>
+            </div>
+          </div>
+
+          <!-- 16:9 YouTube IFrame 埋め込み枠 -->
+          <div class="relative w-full aspect-video bg-stone-900">
+            <div id="youtube-player" class="w-full h-full"></div>
+
+            <!-- 埋め込み制限・エラー時のフォールバックオーバーレイ -->
+            <div id="player-error-overlay" class="hidden absolute inset-0 bg-linen/95 p-6 flex flex-col items-center justify-center text-center space-y-3 z-20">
+              <p class="text-sm font-bold text-ink">動画の埋め込み再生が制限されています</p>
+              <p class="text-xs text-muted max-w-md">
+                プレビュー環境やブラウザの制限により枠内で再生できない場合は、下のボタンからYouTubeアプリ／別タブで該当秒数を直接開けます。
+              </p>
+              <a
+                id="fallback-youtube-link"
+                href="https://www.youtube.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-5 py-2.5 rounded-full bg-sage text-white text-xs sm:text-sm font-bold hover:bg-sageDark transition"
+              >
+                YouTubeで該当位置を開く ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 進行バー -->
+          <div class="w-full h-1.5 bg-linen">
+            <div id="segment-progress-bar" class="h-full bg-sage transition-all duration-200" style="width: 0%;"></div>
+          </div>
+
+          <!-- 再生操作コントロールバー -->
+          <div class="px-4 sm:px-6 py-3.5 bg-card flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button
+                id="prev-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl border border-sand bg-linen text-ink text-xs sm:text-sm font-medium hover:border-sage transition"
+              >
+                ← 前へ
+              </button>
+              <button
+                id="play-pause-btn"
+                type="button"
+                class="px-5 py-2 rounded-xl bg-sage text-white text-xs sm:text-sm font-bold hover:bg-sageDark transition min-w-[104px]"
+              >
+                再生する
+              </button>
+              <button
+                id="next-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl border border-sand bg-linen text-ink text-xs sm:text-sm font-medium hover:border-sage transition"
+              >
+                次へ →
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-medium text-ink">
+                <input
+                  id="auto-advance-checkbox"
+                  type="checkbox"
+                  checked
+                  class="w-4 h-4 rounded border-sand text-sage focus:ring-sage accent-[#4A6B5D]"
+                >
+                <span>次の種目へ自動再生</span>
+              </label>
+              <div class="flex items-center gap-2 text-xs text-muted tabular-nums">
+                <span>現在: <strong id="live-current-time" class="text-ink font-bold">00:00.0</strong></span>
+                <span>|</span>
+                <span>区間: <strong id="live-range-display" class="text-ink font-bold">02:30 – 10:07</strong></span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div>
-        <div class="filter-label">
-          <span>自動生成プレイリスト</span>
-          <span id="playlist-count">0件</span>
+      <!-- 右（または下部）カラム：秒数微調整パネル（微調整モードON時のみ表示） -->
+      <aside id="tuner-panel" class="hidden bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand pb-3">
+          <div>
+            <h2 class="font-serif-title text-base sm:text-lg font-bold text-ink">区間タイムスタンプ微調整</h2>
+            <p class="text-xs text-muted mt-0.5">動画を見ながら開始・終了秒を微調整（端末に自動保存）</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="reset-current-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl border border-sand bg-linen text-xs font-bold text-ink hover:border-sage transition"
+              title="この種目の秒数だけを初期値に戻す"
+            >
+              初期値に戻す
+            </button>
+            <button
+              id="copy-config-btn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sageDark transition"
+            >
+              設定データをコピー
+            </button>
+          </div>
         </div>
-        <div class="playlist" id="playlist-box"></div>
-      </div>
-    </section>
 
-    <section class="card" id="tune-workspace">
-      <div class="filter-label">
-        <span>タイムスタンプ微調整ワークスペース（Human-in-the-loop）</span>
-        <span id="tune-status" style="color: var(--accent);">localStorage保存有効</span>
-      </div>
-      <div class="tune-grid">
-        <div class="tune-field">
-          <label for="start-sec-input">開始秒（start）</label>
-          <input type="number" id="start-sec-input" min="0" step="1" />
+        <!-- 開始秒（Start）コントロール -->
+        <div class="bg-linen/70 rounded-xl border border-sand p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">開始位置（実技パートの始まり）</span>
+            <span id="tuner-start-formatted" class="text-sm font-bold text-sage tabular-nums">02:30.0 (150.0秒)</span>
+          </div>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button type="button" data-target="start" data-delta="-5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-5s</button>
+            <button type="button" data-target="start" data-delta="-1" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-1s</button>
+            <button type="button" data-target="start" data-delta="-0.5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-0.5s</button>
+            <button type="button" data-target="start" data-delta="0.5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">+0.5s</button>
+            <button type="button" data-target="start" data-delta="1" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">+1s</button>
+            <button type="button" data-target="start" data-delta="5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">+5s</button>
+          </div>
+          <button
+            id="set-start-now-btn"
+            type="button"
+            class="w-full py-2 rounded-xl bg-card border border-sage/40 text-sage text-xs font-bold hover:bg-sageLight transition"
+          >
+            現在の再生位置を開始秒にセット
+          </button>
         </div>
-        <div class="tune-field">
-          <label for="end-sec-input">終了秒（end）</label>
-          <input type="number" id="end-sec-input" min="1" step="1" />
+
+        <!-- 終了秒（End）コントロール -->
+        <div class="bg-linen/70 rounded-xl border border-sand p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">終了位置（実技パートの完了）</span>
+            <span id="tuner-end-formatted" class="text-sm font-bold text-sage tabular-nums">10:07.0 (607.0秒)</span>
+          </div>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button type="button" data-target="end" data-delta="-5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-5s</button>
+            <button type="button" data-target="end" data-delta="-1" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-1s</button>
+            <button type="button" data-target="end" data-delta="-0.5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-0.5s</button>
+            <button type="button" data-target="end" data-delta="0.5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">+0.5s</button>
+            <button type="button" data-target="end" data-delta="1" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">+1s</button>
+            <button type="button" data-target="end" data-delta="5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">+5s</button>
+          </div>
+          <button
+            id="set-end-now-btn"
+            type="button"
+            class="w-full py-2 rounded-xl bg-card border border-sage/40 text-sage text-xs font-bold hover:bg-sageLight transition"
+          >
+            現在の再生位置を終了秒にセット
+          </button>
         </div>
-        <div class="tune-field" style="display: flex; align-items: flex-end; gap: 6px;">
-          <button class="action-btn primary" id="apply-sec-btn" style="flex: 1;">秒数を適用・保存</button>
-          <button class="action-btn" id="reset-sec-btn">初期値に戻す</button>
+
+        <!-- テスト再生・確認アクション -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            id="test-start-btn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-sage text-white text-xs font-bold hover:bg-sageDark transition"
+          >
+            開始位置からテスト再生
+          </button>
+          <button
+            id="test-end-preview-btn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl border border-sand bg-linen text-ink text-xs font-bold hover:border-sage transition"
+          >
+            終了5秒前から確認再生
+          </button>
         </div>
+
+        <!-- 全区間初期化（誤操作防止のため最下部に控えめに配置） -->
+        <div class="pt-3 border-t border-sand flex justify-end">
+          <button
+            id="reset-all-trigger-btn"
+            type="button"
+            class="text-[11px] text-muted hover:text-ink underline underline-offset-2 transition"
+          >
+            全区間の調整データを初期化する
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- プレイリストキュー一覧 -->
+    <section class="bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif-title text-base sm:text-lg font-bold text-ink">
+          今日のGENRYUセルフケア一覧
+        </h2>
+        <span class="text-xs text-muted">タップで種目を切り替え</span>
       </div>
-      <div class="controls-bar">
-        <button class="action-btn" id="copy-json-btn">調整済みJSONをコピー</button>
-        <button class="action-btn" id="toggle-json-btn">JSON表示切替</button>
-      </div>
-      <pre class="json-out" id="json-preview" style="display: none;"></pre>
+      <div id="playlist-container" class="divide-y divide-sand"></div>
     </section>
+  </main>
+
+  <!-- トースト通知 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-ink text-white text-xs sm:text-sm font-medium opacity-0 pointer-events-none transition-opacity duration-200"
+  >
+    通知メッセージ
   </div>
 
+  <!-- iOS向け Brave起動・App Store案内モーダル -->
+  <div id="ios-brave-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="ios-brave-modal-title">
+    <div class="bg-card rounded-2xl border border-sand max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="ios-brave-modal-title" class="font-serif-title text-base font-bold text-ink">Braveブラウザで開く</h2>
+        <button id="close-ios-brave-modal" type="button" class="text-muted hover:text-ink text-sm px-2 py-1" aria-label="閉じる">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-muted leading-relaxed">
+        Braveがインストール済みの場合は自動で切り替わります。まだ入っていない場合や切り替わらない場合は、下のボタンからApp StoreでBraveを入手できます。
+      </p>
+      <div class="space-y-2">
+        <a
+          href="https://apps.apple.com/jp/app/brave-private-web-browser-vpn/id1052879175"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block w-full text-center py-2.5 px-4 rounded-xl bg-sage text-white text-xs sm:text-sm font-bold hover:bg-sageDark transition"
+        >
+          App StoreでBraveを開く ↗
+        </a>
+        <button
+          id="retry-ios-brave-btn"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-xl border border-sand bg-linen text-ink text-xs sm:text-sm font-medium hover:border-sage transition"
+        >
+          もう一度Braveの起動を試す
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全区間初期化の確認モーダル -->
+  <div id="reset-all-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="reset-all-modal-title">
+    <div class="bg-card rounded-2xl border border-sand max-w-sm w-full p-5 space-y-4">
+      <h2 id="reset-all-modal-title" class="font-serif-title text-base font-bold text-ink">全区間の調整を初期化しますか？</h2>
+      <p class="text-xs sm:text-sm text-muted leading-relaxed">
+        これまで微調整して保存したすべての開始秒・終了秒が初期設定に戻ります。
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          id="reset-all-no-btn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl border border-sand bg-linen text-ink text-xs sm:text-sm font-bold hover:border-sage transition"
+        >
+          NO
+        </button>
+        <button
+          id="reset-all-ok-btn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl bg-sage text-white text-xs sm:text-sm font-bold hover:bg-sageDark transition"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
+
   <script>
-    const STORAGE_KEY = "genryu_flow_player_v1";
+    // =========================================================================
+    // 1. GENRYUチャンネル 全38メニューデータベース（文字起こし確認済み実技区間）
+    // =========================================================================
+    const STORAGE_KEY = 'genryu_flow_timings_v2';
+
     const DEFAULT_SEGMENTS = [
-  {
-    "id": "gen_u_neck_1",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "板状筋・首裏はがしリリース（皮膚はがし＋頭板状筋ほぐし）",
-    "sourceTitle": "ココが固まると頭の位置がズレて「首コリ」＆「頭痛」の原因に。「めまい」にも効果的な「板状筋リリース」",
-    "videoId": "Z-HRK_JE-RQ",
-    "start": 150,
-    "end": 607,
-    "note": "文字起こし確認済(02:30〜10:07 皮膚はがし＆2ステップほぐし)"
-  },
-  {
-    "id": "gen_u_neck_2",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "頭板状筋ストレッチ（左右各15秒×2セット）",
-    "sourceTitle": "ココが固まると頭の位置がズレて「首コリ」＆「頭痛」の原因に。「めまい」にも効果的な「板状筋リリース」",
-    "videoId": "Z-HRK_JE-RQ",
-    "start": 608,
-    "end": 777,
-    "note": "文字起こし確認済(10:08〜12:57 第3ステップ 頭板状筋ストレッチ)"
-  },
-  {
-    "id": "gen_u_neck_3",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "斜角筋・首横筋膜リリース（皮膚持ち上げ＋筋膜リリース）",
-    "sourceTitle": "首を倒すとつまる・つっぱる方へ「斜角筋筋膜リリース」",
-    "videoId": "EkyH4n7DQkQ",
-    "start": 96,
-    "end": 236,
-    "note": "文字起こし確認済(01:36〜03:56 右側 第1・第2ステップ)"
-  },
-  {
-    "id": "gen_u_neck_4",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "斜角筋・収縮→伸長ストレッチ（前/中/後斜角筋・右）",
-    "sourceTitle": "首を倒すとつまる・つっぱる方へ「斜角筋筋膜リリース」",
-    "videoId": "EkyH4n7DQkQ",
-    "start": 237,
-    "end": 437,
-    "note": "文字起こし確認済(03:57〜07:17 右側 第3ステップ ストレッチ)"
-  },
-  {
-    "id": "gen_u_neck_5",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "胸鎖乳突筋・皮膚はがし＆筋肉3ポイントほぐし（左右）",
-    "sourceTitle": "【かんたん】首の前の張りをゆるめる胸鎖乳突筋ストレッチ",
-    "videoId": "Y3fAPmp2w3w",
-    "start": 30,
-    "end": 315,
-    "note": "目次・文字起こし確認済(00:30〜05:15 STEP1皮膚はがし＋STEP2筋肉ほぐし)"
-  },
-  {
-    "id": "gen_u_neck_6",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "胸鎖乳突筋ストレッチ（左右各15秒×2セット）",
-    "sourceTitle": "【かんたん】首の前の張りをゆるめる胸鎖乳突筋ストレッチ",
-    "videoId": "Y3fAPmp2w3w",
-    "start": 315,
-    "end": 500,
-    "note": "目次・文字起こし確認済(05:15〜08:20 STEP3 胸鎖乳突筋ストレッチ)"
-  },
-  {
-    "id": "gen_u_neck_7",
-    "area": "上半身",
-    "category": "首こり・ストレートネック",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "前首・ストレートネック伸長ストレッチ（前頭直筋・頭長筋・頚長筋・胸鎖乳突筋）",
-    "sourceTitle": "ストレートネック・首のつまりが気になる方へ「前首ストレッチ」",
-    "videoId": "3wBkdFrg31k",
-    "start": 82,
-    "end": 696,
-    "note": "文字起こし確認済(01:22〜11:36 4種の前首ストレッチ実施パート)"
-  },
-  {
-    "id": "gen_u_shld_1",
-    "area": "上半身",
-    "category": "肩こり・巻き肩",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "僧帽筋上部・皮膚はがし＆3ポイントリリース",
-    "sourceTitle": "【ガンコな肩コリ】頭痛解消、ストレス解消、首こり解消「僧帽筋リリース」",
-    "videoId": "tn3TwC5YPtk",
-    "start": 105,
-    "end": 578,
-    "note": "文字起こし確認済(01:45〜09:38 皮膚はがし＆3ポイント筋肉ほぐし)"
-  },
-  {
-    "id": "gen_u_shld_2",
-    "area": "上半身",
-    "category": "肩こり・巻き肩",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "僧帽筋上部・首〜肩連動ストレッチ（左右）",
-    "sourceTitle": "【ガンコな肩コリ】頭痛解消、ストレス解消、首こり解消「僧帽筋リリース」",
-    "videoId": "tn3TwC5YPtk",
-    "start": 579,
-    "end": 772,
-    "note": "文字起こし確認済(09:39〜12:52 第3ステップ 僧帽筋ストレッチ)"
-  },
-  {
-    "id": "gen_u_shld_3",
-    "area": "上半身",
-    "category": "肩こり・巻き肩",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "広頚筋・鎖骨下ほぐし＆小胸筋・胸ひらきリリース",
-    "sourceTitle": "【猫背】【巻き肩】丸まった背中と肩をゆるめる「広頚筋＆小胸筋リリース」",
-    "videoId": "CoS3fTYZBGE",
-    "start": 295,
-    "end": 440,
-    "note": "文字起こし確認済(04:55〜07:20 セルフケア実践パート)"
-  },
-  {
-    "id": "gen_u_shld_4",
-    "area": "上半身",
-    "category": "肩こり・巻き肩",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "肩甲下筋・肩甲骨裏リリース＆ストレッチ（右側）",
-    "sourceTitle": "四十肩・五十肩が気になる方へ「肩甲下筋リリース」【シリーズ第１弾】",
-    "videoId": "uN74DPAL2RY",
-    "start": 105,
-    "end": 488,
-    "note": "文字起こし確認済(01:45〜08:08 右側 皮膚はがし〜ほぐし〜ストレッチ)"
-  },
-  {
-    "id": "gen_u_back_1",
-    "area": "上半身",
-    "category": "背中・肩甲骨の張り",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "広背筋・正座前屈ストレッチ（左右・各15秒×2セット）",
-    "sourceTitle": "【ガチガチ背中ストレッチ】ガチガチに固まった背中の筋肉を開放する「背中ストレッチ」",
-    "videoId": "5rdbmDoZNsw",
-    "start": 142,
-    "end": 208,
-    "note": "文字起こし確認済(02:22〜03:28 2つ目 広背筋ストレッチ)"
-  },
-  {
-    "id": "gen_u_back_2",
-    "area": "上半身",
-    "category": "背中・肩甲骨の張り",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "脊柱起立筋・腸肋筋＆最長筋ストレッチ（座位前屈・回旋）",
-    "sourceTitle": "【ガチガチ背中ストレッチ】ガチガチに固まった背中の筋肉を開放する「背中ストレッチ」",
-    "videoId": "5rdbmDoZNsw",
-    "start": 211,
-    "end": 486,
-    "note": "文字起こし確認済(03:31〜08:06 3つ目 腸肋筋・最長筋ストレッチ)"
-  },
-  {
-    "id": "gen_u_back_3",
-    "area": "上半身",
-    "category": "背中・肩甲骨の張り",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "多裂筋・回旋筋（四つ這いねじり）＆腰方形筋ストレッチ",
-    "sourceTitle": "【ガチガチ背中ストレッチ】ガチガチに固まった背中の筋肉を開放する「背中ストレッチ」",
-    "videoId": "5rdbmDoZNsw",
-    "start": 489,
-    "end": 843,
-    "note": "文字起こし確認済(08:09〜14:03 四つ這い回旋＆腰方形筋ストレッチ)"
-  },
-  {
-    "id": "gen_u_back_4",
-    "area": "上半身",
-    "category": "背中・肩甲骨の張り",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "上半身・首〜肩〜胸骨〜背骨（四つ這いねじり）ストレッチ",
-    "sourceTitle": "全身の疲れ・朝のだるさが気になる方へ「全身ストレッチ（上半身編）」",
-    "videoId": "0VNdwbitxjc",
-    "start": 11,
-    "end": 419,
-    "note": "文字起こし確認済(00:11〜06:59 首〜肩〜胸骨〜四つ這い背骨ストレッチ)"
-  },
-  {
-    "id": "gen_u_back_5",
-    "area": "上半身",
-    "category": "背中・肩甲骨の張り",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "後頭下筋群・僧帽筋上部・頭板状筋ストレッチ",
-    "sourceTitle": "【ガチガチの首コリ】ガチガチに凝り固まった首の筋肉をほぐす「首ストレッチ」",
-    "videoId": "-257IP069Zw",
-    "start": 98,
-    "end": 807,
-    "note": "文字起こし確認済(01:38〜13:27 首・後頭下筋群〜頭板状筋ストレッチ)"
-  },
-  {
-    "id": "gen_l_hip_1",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "腰方形筋・皮膚はがし＆腸骨稜付着部リリース",
-    "sourceTitle": "【業界初】お尻の痛み（殿部痛）、すべり症、反り腰を改善する「腰方形筋＆腸腰靭帯リリース」",
-    "videoId": "O0c108U7QXo",
-    "start": 82,
-    "end": 274,
-    "note": "文字起こし確認済(01:22〜04:34 第1・第2ステップ 皮膚はがし＆腰方形筋ほぐし)"
-  },
-  {
-    "id": "gen_l_hip_2",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "エクササイズ（整え）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "腸腰靭帯・回旋＆股関節内旋リリース運動",
-    "sourceTitle": "【業界初】お尻の痛み（殿部痛）、すべり症、反り腰を改善する「腰方形筋＆腸腰靭帯リリース」",
-    "videoId": "O0c108U7QXo",
-    "start": 275,
-    "end": 574,
-    "note": "文字起こし確認済(04:35〜09:34 第3ステップ 腸腰靭帯リリース運動)"
-  },
-  {
-    "id": "gen_l_hip_3",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "大腿直筋・腸腰筋・小殿筋（股関節前面3筋）リリース",
-    "sourceTitle": "股関節を曲げるとつまる・痛む方へ「大腿直筋・小殿筋・腸腰筋・深部外旋六筋リリース」",
-    "videoId": "IOyq7O8KafE",
-    "start": 318,
-    "end": 622,
-    "note": "文字起こし確認済(05:18〜10:22 第2ステップ 筋肉ほぐし)"
-  },
-  {
-    "id": "gen_l_hip_4",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "お尻深層（梨状筋・大腿方形筋・大殿筋・中殿筋・小殿筋）ストレッチ",
-    "sourceTitle": "ガチガチのお尻・股関節のかたさが気になる方へ「お尻ストレッチ」｜綜合整体 GENRYU（大分市）",
-    "videoId": "KPz58MtoALQ",
-    "start": 86,
-    "end": 584,
-    "note": "文字起こし確認済(01:26〜09:44 お尻・股関節インナーマッスルストレッチ)"
-  },
-  {
-    "id": "gen_l_hip_5",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "ハムストリングス・皮膚はがし＆内側/外側ほぐし",
-    "sourceTitle": "腰が重い・前かがみがつらい方へ｜太ももの裏（ハムストリングス）の伸ばし方｜綜合整体 GENRYU（大分市）",
-    "videoId": "W1iSSIcPxF0",
-    "start": 410,
-    "end": 555,
-    "note": "文字起こし確認済(06:50〜09:15 第1・第2ステップ 皮膚はがし＆ほぐし)"
-  },
-  {
-    "id": "gen_l_hip_6",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "ハムストリングス・仰向け膝伸ばしストレッチ",
-    "sourceTitle": "腰が重い・前かがみがつらい方へ｜太ももの裏（ハムストリングス）の伸ばし方｜綜合整体 GENRYU（大分市）",
-    "videoId": "W1iSSIcPxF0",
-    "start": 556,
-    "end": 600,
-    "note": "文字起こし確認済(09:16〜10:00 第3ステップ ハムストリングスストレッチ)"
-  },
-  {
-    "id": "gen_l_hip_7",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "エクササイズ（整え）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "腸腰筋・股関節つまり解消＆曲げ込みエクササイズ",
-    "sourceTitle": "【股関節のつまり】股関節の痛み・腰痛が気になる方へ「腸腰筋エクササイズ」",
-    "videoId": "oTdNW9WUCM0",
-    "start": 427,
-    "end": 734,
-    "note": "文字起こし確認済(07:07〜12:14 腸腰筋筋トレ＆股関節曲げ込み練習)"
-  },
-  {
-    "id": "gen_l_hip_8",
-    "area": "下半身",
-    "category": "腰痛・お尻・股関節",
-    "method": "エクササイズ（整え）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "反り腰・腸腰筋/大腿直筋/脊柱起立筋ストレッチ＋ブリッジ/プランク",
-    "sourceTitle": "【反り腰】反り腰・出っ尻が気になる方へ｜厳選エクササイズ５選",
-    "videoId": "cplEeFjxrTg",
-    "start": 81,
-    "end": 651,
-    "note": "文字起こし確認済(01:21〜10:51 第1・第2ステップ ストレッチ＆筋トレ)"
-  },
-  {
-    "id": "gen_l_knee_1",
-    "area": "下半身",
-    "category": "膝痛・太ももまわり",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "膝窩筋（しつかきん）・膝裏皮膚はがし＆筋腹リリース",
-    "sourceTitle": "【膝裏の痛み＆つまり感】が気になる方へ「膝窩筋リリース」｜綜合整体 GENRYU（大分市）",
-    "videoId": "631AI7P0l-0",
-    "start": 97,
-    "end": 374,
-    "note": "文字起こし確認済(01:37〜06:14 第1・第2ステップ 皮膚はがし＆膝窩筋ほぐし)"
-  },
-  {
-    "id": "gen_l_knee_2",
-    "area": "下半身",
-    "category": "膝痛・太ももまわり",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "膝窩筋・圧迫しながらの膝伸展ストレッチ（10回）",
-    "sourceTitle": "【膝裏の痛み＆つまり感】が気になる方へ「膝窩筋リリース」｜綜合整体 GENRYU（大分市）",
-    "videoId": "631AI7P0l-0",
-    "start": 376,
-    "end": 489,
-    "note": "文字起こし確認済(06:16〜08:09 第3ステップ 膝窩筋ストレッチ)"
-  },
-  {
-    "id": "gen_l_knee_3",
-    "area": "下半身",
-    "category": "膝痛・太ももまわり",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "外側広筋＆腸脛靭帯・太もも外張りリリース",
-    "sourceTitle": "【太ももの外張り】ガチガチの太ももの外張りを改善する「外側広筋＆腸脛靭帯リリース」",
-    "videoId": "ATuHWmAtloc",
-    "start": 95,
-    "end": 637,
-    "note": "文字起こし確認済(01:35〜10:37 第1・第2ステップ 皮膚はがし＆ほぐし)"
-  },
-  {
-    "id": "gen_l_knee_4",
-    "area": "下半身",
-    "category": "膝痛・太ももまわり",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "大腿四頭筋・前もも/内側広筋/外側広筋ストレッチ",
-    "sourceTitle": "【ガチガチの太もも】盛り上がった太ももの張りを改善する「四頭筋ストレッチ」",
-    "videoId": "RzfGj2aDTck",
-    "start": 84,
-    "end": 523,
-    "note": "文字起こし確認済(01:24〜08:43 四頭筋ストレッチ実施パート)"
-  },
-  {
-    "id": "gen_l_knee_5",
-    "area": "下半身",
-    "category": "膝痛・太ももまわり",
-    "method": "エクササイズ（整え）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "内転筋・内もも＆股関節可動域エクササイズ5種",
-    "sourceTitle": "【ガチガチの内もも】腰痛・坐骨神経痛が気になる方へ「内転筋エクササイズ」｜綜合整体 GENRYU（大分市）",
-    "videoId": "Kq02oRDex20",
-    "start": 61,
-    "end": 502,
-    "note": "文字起こし確認済(01:01〜08:22 5種の内転筋エクササイズ)"
-  },
-  {
-    "id": "gen_l_knee_6",
-    "area": "下半身",
-    "category": "膝痛・太ももまわり",
-    "method": "エクササイズ（整え）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "大腿神経＆閉鎖神経・前もも/内もも神経リセット",
-    "sourceTitle": "太ももの前・内側の痛みやしびれが気になる方へ「大腿神経／閉鎖神経リセット」｜綜合整体 GENRYU（大分市）",
-    "videoId": "hmoKiLSaExk",
-    "start": 143,
-    "end": 580,
-    "note": "文字起こし確認済(02:23〜09:40 第1・第2ステップ 神経リセット運動)"
-  },
-  {
-    "id": "gen_l_foot_1",
-    "area": "下半身",
-    "category": "ふくらはぎ・足首・足裏",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "前脛骨筋・長趾伸筋・骨間膜リリース（すね＆足首）",
-    "sourceTitle": "【超固い方向け】「しゃがめない」ほど固い足首に「脛リリース」｜綜合整体 GENRYU（大分市）",
-    "videoId": "Ow9dkq648Xo",
-    "start": 123,
-    "end": 983,
-    "note": "文字起こし確認済(02:03〜16:23 第1・第2ステップ 皮膚はがし＆筋・骨間膜ほぐし)"
-  },
-  {
-    "id": "gen_l_foot_2",
-    "area": "下半身",
-    "category": "ふくらはぎ・足首・足裏",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "すね前側ストレッチ＆距骨押し込み足首可動域ケア",
-    "sourceTitle": "【超固い方向け】「しゃがめない」ほど固い足首に「脛リリース」",
-    "videoId": "Ow9dkq648Xo",
-    "start": 986,
-    "end": 1314,
-    "note": "文字起こし確認済(16:26〜21:54 第3ステップ ストレッチ＆距骨押し込み)"
-  },
-  {
-    "id": "gen_l_foot_3",
-    "area": "下半身",
-    "category": "ふくらはぎ・足首・足裏",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "足先・足裏・くるぶし・ふくらはぎ新リンパマッサージ",
-    "sourceTitle": "【足先の冷え】足の末端冷え性の血行とリンパの流れを改善する「新リンパマッサージ」",
-    "videoId": "9AlKKgbEYck",
-    "start": 71,
-    "end": 756,
-    "note": "文字起こし確認済(01:11〜12:36 第1〜第3ステップ 新リンパケア)"
-  },
-  {
-    "id": "gen_l_foot_4",
-    "area": "下半身",
-    "category": "ふくらはぎ・足首・足裏",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "下半身（腸腰筋・ハム・前もも・内もも・お尻）ストレッチ",
-    "sourceTitle": "【下半身が固くて疲れがたまり、足がむくんで辛い方、必見】下半身にたまった老廃物を流し、張りやコリ、だるさを取り除く「下半身ストレッチ」【大分県大分市 綜合整体 GENRYU 】",
-    "videoId": "zZf8aRe_T0o",
-    "start": 11,
-    "end": 488,
-    "note": "文字起こし確認済(00:11〜08:08 下半身ストレッチ実施パート)"
-  },
-  {
-    "id": "gen_l_foot_5",
-    "area": "下半身",
-    "category": "ふくらはぎ・足首・足裏",
-    "method": "エクササイズ（整え）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "後脛骨筋・リリース＆ストレッチ＆つま先立ち筋トレ",
-    "sourceTitle": "【扁平足】落ち込んだ土踏まずが気になる方へ「後脛骨筋エクササイズ」｜綜合整体 GENRYU（大分市）",
-    "videoId": "NzKfe-VL-BY",
-    "start": 83,
-    "end": 616,
-    "note": "文字起こし確認済(01:23〜10:16 第1〜第4ステップ 後脛骨筋ケア)"
-  },
-  {
-    "id": "gen_w_auto_1",
-    "area": "全身・自律神経",
-    "category": "自律神経・全身リセット",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "背骨まわし・自律神経リズムストレッチ6選（座位＆寝姿勢）",
-    "sourceTitle": "【自律神経】自律神経の乱れやリズムを整える「背骨ストレッチ６選」〜背骨が固いと自律神経の乱れ。【大分市 腰痛治療家 GENRYU ( 安部元隆 )】",
-    "videoId": "15-Qn362NdI",
-    "start": 95,
-    "end": 513,
-    "note": "文字起こし確認済(01:35〜08:33 6種の背骨ストレッチ実施パート)"
-  },
-  {
-    "id": "gen_w_auto_2",
-    "area": "全身・自律神経",
-    "category": "自律神経・全身リセット",
-    "method": "はがし（リリース）",
-    "courses": [
-      "Standard",
-      "All"
-    ],
-    "title": "胸骨マッサージ（自律神経・胸郭＆背骨連動ほぐし）",
-    "sourceTitle": "【自律神経】夏バテ、全身疲労、カラダのだるさ、睡眠不足、頭痛、胃痛に効く自律神経ストレッチ",
-    "videoId": "a6ai7V6LiMA",
-    "start": 78,
-    "end": 198,
-    "note": "文字起こし確認済(01:18〜03:18 準備体操 胸骨マッサージ)"
-  },
-  {
-    "id": "gen_w_auto_3",
-    "area": "全身・自律神経",
-    "category": "自律神経・全身リセット",
-    "method": "ストレッチ（伸長）",
-    "courses": [
-      "Quick",
-      "Standard",
-      "All"
-    ],
-    "title": "自律神経リセット7種ストレッチ（首・胸鎖乳突筋・体側・背筋・骨盤）",
-    "sourceTitle": "【自律神経】夏バテ、全身疲労、カラダのだるさ、睡眠不足、頭痛、胃痛に効く自律神経ストレッチ",
-    "videoId": "a6ai7V6LiMA",
-    "start": 204,
-    "end": 920,
-    "note": "文字起こし確認済(03:24〜15:20 7種の自律神経ストレッチ実施パート)"
-  }
-];
+      // --- 上半身：首こり・ストレートネック ---
+      { id: 'gen_u_neck_1', area: '上半身', category: '首こり・ストレートネック', method: 'はがし（リリース）', videoId: 'Z-HRK_JE-RQ', creator: 'GENRYUチャンネル', title: '板状筋・首裏はがしリリース（皮膚はがし＋頭板状筋ほぐし）', start: 150, end: 607 },
+      { id: 'gen_u_neck_2', area: '上半身', category: '首こり・ストレートネック', method: 'ストレッチ（伸長）', videoId: 'Z-HRK_JE-RQ', creator: 'GENRYUチャンネル', title: '頭板状筋ストレッチ（左右各15秒×2セット）', start: 608, end: 777 },
+      { id: 'gen_u_neck_3', area: '上半身', category: '首こり・ストレートネック', method: 'はがし（リリース）', videoId: 'EkyH4n7DQkQ', creator: 'GENRYUチャンネル', title: '斜角筋・首横筋膜リリース（皮膚持ち上げ＋筋膜リリース）', start: 96, end: 236 },
+      { id: 'gen_u_neck_4', area: '上半身', category: '首こり・ストレートネック', method: 'ストレッチ（伸長）', videoId: 'EkyH4n7DQkQ', creator: 'GENRYUチャンネル', title: '斜角筋・収縮→伸長ストレッチ（前/中/後斜角筋・右）', start: 237, end: 437 },
+      { id: 'gen_u_neck_5', area: '上半身', category: '首こり・ストレートネック', method: 'はがし（リリース）', videoId: 'Y3fAPmp2w3w', creator: 'GENRYUチャンネル', title: '胸鎖乳突筋・皮膚はがし＆筋肉3ポイントほぐし（左右）', start: 30, end: 315 },
+      { id: 'gen_u_neck_6', area: '上半身', category: '首こり・ストレートネック', method: 'ストレッチ（伸長）', videoId: 'Y3fAPmp2w3w', creator: 'GENRYUチャンネル', title: '胸鎖乳突筋ストレッチ（左右各15秒×2セット）', start: 315, end: 500 },
+      { id: 'gen_u_neck_7', area: '上半身', category: '首こり・ストレートネック', method: 'ストレッチ（伸長）', videoId: '3wBkdFrg31k', creator: 'GENRYUチャンネル', title: '前首・ストレートネック伸長ストレッチ（4種）', start: 82, end: 696 },
 
-    const AREAS = ["All", "上半身", "下半身", "全身・自律神経"];
+      // --- 上半身：肩こり・巻き肩 ---
+      { id: 'gen_u_shld_1', area: '上半身', category: '肩こり・巻き肩', method: 'はがし（リリース）', videoId: 'tn3TwC5YPtk', creator: 'GENRYUチャンネル', title: '僧帽筋上部・皮膚はがし＆3ポイントリリース', start: 105, end: 578 },
+      { id: 'gen_u_shld_2', area: '上半身', category: '肩こり・巻き肩', method: 'ストレッチ（伸長）', videoId: 'tn3TwC5YPtk', creator: 'GENRYUチャンネル', title: '僧帽筋上部・首〜肩連動ストレッチ（左右）', start: 579, end: 772 },
+      { id: 'gen_u_shld_3', area: '上半身', category: '肩こり・巻き肩', method: 'はがし（リリース）', videoId: 'CoS3fTYZBGE', creator: 'GENRYUチャンネル', title: '広頚筋・鎖骨下ほぐし＆小胸筋・胸ひらきリリース', start: 295, end: 440 },
+      { id: 'gen_u_shld_4', area: '上半身', category: '肩こり・巻き肩', method: 'はがし（リリース）', videoId: 'uN74DPAL2RY', creator: 'GENRYUチャンネル', title: '肩甲下筋・肩甲骨裏リリース＆ストレッチ（右側）', start: 105, end: 488 },
+
+      // --- 上半身：背中・肩甲骨の張り ---
+      { id: 'gen_u_back_1', area: '上半身', category: '背中・肩甲骨の張り', method: 'ストレッチ（伸長）', videoId: '5rdbmDoZNsw', creator: 'GENRYUチャンネル', title: '広背筋・正座前屈ストレッチ（左右・各15秒×2セット）', start: 142, end: 208 },
+      { id: 'gen_u_back_2', area: '上半身', category: '背中・肩甲骨の張り', method: 'ストレッチ（伸長）', videoId: '5rdbmDoZNsw', creator: 'GENRYUチャンネル', title: '脊柱起立筋・腸肋筋＆最長筋ストレッチ（座位前屈・回旋）', start: 211, end: 486 },
+      { id: 'gen_u_back_3', area: '上半身', category: '背中・肩甲骨の張り', method: 'ストレッチ（伸長）', videoId: '5rdbmDoZNsw', creator: 'GENRYUチャンネル', title: '多裂筋・回旋筋（四つ這いねじり）＆腰方形筋ストレッチ', start: 489, end: 843 },
+      { id: 'gen_u_back_4', area: '上半身', category: '背中・肩甲骨の張り', method: 'ストレッチ（伸長）', videoId: '0VNdwbitxjc', creator: 'GENRYUチャンネル', title: '上半身・首〜肩〜胸骨〜背骨（四つ這いねじり）ストレッチ', start: 11, end: 419 },
+      { id: 'gen_u_back_5', area: '上半身', category: '背中・肩甲骨の張り', method: 'ストレッチ（伸長）', videoId: '-257IP069Zw', creator: 'GENRYUチャンネル', title: '後頭下筋群・僧帽筋上部・頭板状筋ストレッチ', start: 98, end: 807 },
+
+      // --- 下半身：腰痛・お尻・股関節 ---
+      { id: 'gen_l_hip_1', area: '下半身', category: '腰痛・お尻・股関節', method: 'はがし（リリース）', videoId: 'O0c108U7QXo', creator: 'GENRYUチャンネル', title: '腰方形筋・皮膚はがし＆腸骨稜付着部リリース', start: 82, end: 274 },
+      { id: 'gen_l_hip_2', area: '下半身', category: '腰痛・お尻・股関節', method: 'エクササイズ（整え）', videoId: 'O0c108U7QXo', creator: 'GENRYUチャンネル', title: '腸腰靭帯・回旋＆股関節内旋リリース運動', start: 275, end: 574 },
+      { id: 'gen_l_hip_3', area: '下半身', category: '腰痛・お尻・股関節', method: 'はがし（リリース）', videoId: 'IOyq7O8KafE', creator: 'GENRYUチャンネル', title: '大腿直筋・腸腰筋・小殿筋（股関節前面3筋）リリース', start: 318, end: 622 },
+      { id: 'gen_l_hip_4', area: '下半身', category: '腰痛・お尻・股関節', method: 'ストレッチ（伸長）', videoId: 'KPz58MtoALQ', creator: 'GENRYUチャンネル', title: 'お尻深層（梨状筋・大腿方形筋・大殿筋・中殿筋）ストレッチ', start: 86, end: 584 },
+      { id: 'gen_l_hip_5', area: '下半身', category: '腰痛・お尻・股関節', method: 'はがし（リリース）', videoId: 'W1iSSIcPxF0', creator: 'GENRYUチャンネル', title: 'ハムストリングス・皮膚はがし＆内側/外側ほぐし', start: 410, end: 555 },
+      { id: 'gen_l_hip_6', area: '下半身', category: '腰痛・お尻・股関節', method: 'ストレッチ（伸長）', videoId: 'W1iSSIcPxF0', creator: 'GENRYUチャンネル', title: 'ハムストリングス・仰向け膝伸ばしストレッチ', start: 556, end: 600 },
+      { id: 'gen_l_hip_7', area: '下半身', category: '腰痛・お尻・股関節', method: 'エクササイズ（整え）', videoId: 'oTdNW9WUCM0', creator: 'GENRYUチャンネル', title: '腸腰筋・股関節つまり解消＆曲げ込みエクササイズ', start: 427, end: 734 },
+      { id: 'gen_l_hip_8', area: '下半身', category: '腰痛・お尻・股関節', method: 'エクササイズ（整え）', videoId: 'cplEeFjxrTg', creator: 'GENRYUチャンネル', title: '反り腰・腸腰筋/大腿直筋/脊柱起立筋ストレッチ＋ブリッジ/プランク', start: 81, end: 651 },
+
+      // --- 下半身：膝痛・太ももまわり ---
+      { id: 'gen_l_knee_1', area: '下半身', category: '膝痛・太ももまわり', method: 'はがし（リリース）', videoId: '631AI7P0l-0', creator: 'GENRYUチャンネル', title: '膝窩筋（しつかきん）・膝裏皮膚はがし＆筋腹リリース', start: 97, end: 374 },
+      { id: 'gen_l_knee_2', area: '下半身', category: '膝痛・太ももまわり', method: 'ストレッチ（伸長）', videoId: '631AI7P0l-0', creator: 'GENRYUチャンネル', title: '膝窩筋・圧迫しながらの膝伸展ストレッチ（10回）', start: 376, end: 489 },
+      { id: 'gen_l_knee_3', area: '下半身', category: '膝痛・太ももまわり', method: 'はがし（リリース）', videoId: 'ATuHWmAtloc', creator: 'GENRYUチャンネル', title: '外側広筋＆腸脛靭帯・太もも外張りリリース', start: 95, end: 637 },
+      { id: 'gen_l_knee_4', area: '下半身', category: '膝痛・太ももまわり', method: 'ストレッチ（伸長）', videoId: 'RzfGj2aDTck', creator: 'GENRYUチャンネル', title: '大腿四頭筋・前もも/内側広筋/外側広筋ストレッチ', start: 84, end: 523 },
+      { id: 'gen_l_knee_5', area: '下半身', category: '膝痛・太ももまわり', method: 'エクササイズ（整え）', videoId: 'Kq02oRDex20', creator: 'GENRYUチャンネル', title: '内転筋・内もも＆股関節可動域エクササイズ5種', start: 61, end: 502 },
+      { id: 'gen_l_knee_6', area: '下半身', category: '膝痛・太ももまわり', method: 'エクササイズ（整え）', videoId: 'hmoKiLSaExk', creator: 'GENRYUチャンネル', title: '大腿神経＆閉鎖神経・前もも/内もも神経リセット', start: 143, end: 580 },
+
+      // --- 下半身：ふくらはぎ・足首・足裏 ---
+      { id: 'gen_l_foot_1', area: '下半身', category: 'ふくらはぎ・足首・足裏', method: 'はがし（リリース）', videoId: 'Ow9dkq648Xo', creator: 'GENRYUチャンネル', title: '前脛骨筋・長趾伸筋・骨間膜リリース（すね＆足首）', start: 123, end: 983 },
+      { id: 'gen_l_foot_2', area: '下半身', category: 'ふくらはぎ・足首・足裏', method: 'ストレッチ（伸長）', videoId: 'Ow9dkq648Xo', creator: 'GENRYUチャンネル', title: 'すね前側ストレッチ＆距骨押し込み足首可動域ケア', start: 986, end: 1314 },
+      { id: 'gen_l_foot_3', area: '下半身', category: 'ふくらはぎ・足首・足裏', method: 'はがし（リリース）', videoId: '9AlKKgbEYck', creator: 'GENRYUチャンネル', title: '足先・足裏・くるぶし・ふくらはぎ新リンパマッサージ', start: 71, end: 756 },
+      { id: 'gen_l_foot_4', area: '下半身', category: 'ふくらはぎ・足首・足裏', method: 'ストレッチ（伸長）', videoId: 'zZf8aRe_T0o', creator: 'GENRYUチャンネル', title: '下半身（腸腰筋・ハム・前もも・内もも・お尻）ストレッチ', start: 11, end: 488 },
+      { id: 'gen_l_foot_5', area: '下半身', category: 'ふくらはぎ・足首・足裏', method: 'エクササイズ（整え）', videoId: 'NzKfe-VL-BY', creator: 'GENRYUチャンネル', title: '後脛骨筋・リリース＆ストレッチ＆つま先立ち筋トレ', start: 83, end: 616 },
+
+      // --- 全身・自律神経：自律神経・全身リセット ---
+      { id: 'gen_w_auto_1', area: '全身・自律神経', category: '自律神経・全身リセット', method: 'ストレッチ（伸長）', videoId: '15-Qn362NdI', creator: 'GENRYUチャンネル', title: '背骨まわし・自律神経リズムストレッチ6選（座位＆寝姿勢）', start: 95, end: 513 },
+      { id: 'gen_w_auto_2', area: '全身・自律神経', category: '自律神経・全身リセット', method: 'はがし（リリース）', videoId: 'a6ai7V6LiMA', creator: 'GENRYUチャンネル', title: '胸骨マッサージ（自律神経・胸郭＆背骨連動ほぐし）', start: 78, end: 198 },
+      { id: 'gen_w_auto_3', area: '全身・自律神経', category: '自律神経・全身リセット', method: 'ストレッチ（伸長）', videoId: 'a6ai7V6LiMA', creator: 'GENRYUチャンネル', title: '自律神経リセット7種ストレッチ（首・胸鎖乳突筋・体側・背筋・骨盤）', start: 204, end: 920 }
+    ];
+
     const CATEGORIES_BY_AREA = {
-      "All": [
-        "All",
-        "首こり・ストレートネック",
-        "肩こり・巻き肩",
-        "背中・肩甲骨の張り",
-        "腰痛・お尻・股関節",
-        "膝痛・太ももまわり",
-        "ふくらはぎ・足首・足裏",
-        "自律神経・全身リセット"
+      'All': [
+        'All',
+        '首こり・ストレートネック',
+        '肩こり・巻き肩',
+        '背中・肩甲骨の張り',
+        '腰痛・お尻・股関節',
+        '膝痛・太ももまわり',
+        'ふくらはぎ・足首・足裏',
+        '自律神経・全身リセット'
       ],
-      "上半身": ["All", "首こり・ストレートネック", "肩こり・巻き肩", "背中・肩甲骨の張り"],
-      "下半身": ["All", "腰痛・お尻・股関節", "膝痛・太ももまわり", "ふくらはぎ・足首・足裏"],
-      "全身・自律神経": ["All", "自律神経・全身リセット"]
+      '上半身': ['All', '首こり・ストレートネック', '肩こり・巻き肩', '背中・肩甲骨の張り'],
+      '下半身': ['All', '腰痛・お尻・股関節', '膝痛・太ももまわり', 'ふくらはぎ・足首・足裏'],
+      '全身・自律神経': ['All', '自律神経・全身リセット']
     };
-    const METHODS = ["All", "はがし（リリース）", "ストレッチ（伸長）", "エクササイズ（整え）"];
-    const COURSES = ["Quick", "Standard", "All"];
 
-    let segments = loadSegments();
+    // =========================================================================
+    // 2. アプリ状態管理 ＆ ローカルストレージ永続化
+    // =========================================================================
+    let segmentMap = {};
     let state = {
-      mode: "player",
-      area: "All",
-      category: "All",
-      method: "All",
-      course: "Standard",
+      area: 'All',
+      category: 'All',
+      method: 'All',
+      course: 'standard',
       playlist: [],
-      currentIndex: 0
+      currentIndex: 0,
+      isTunerOpen: false,
+      isPlayerReady: false,
+      loadedVideoId: null
     };
+
     let ytPlayer = null;
-    let ytReady = false;
-    let monitorTimer = null;
+    let monitorInterval = null;
+    let isTransitioning = false;
 
-    function loadSegments() {
+    function initializeSegments() {
+      const map = {};
+      DEFAULT_SEGMENTS.forEach(item => {
+        map[item.id] = { ...item };
+      });
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_SEGMENTS);
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch (e) {}
-      return structuredClone(DEFAULT_SEGMENTS);
+        const savedRaw = localStorage.getItem(STORAGE_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          Object.keys(saved).forEach(id => {
+            if (map[id] && typeof saved[id].start === 'number' && typeof saved[id].end === 'number') {
+              if (saved[id].end > saved[id].start && saved[id].start >= 0) {
+                map[id].start = saved[id].start;
+                map[id].end = saved[id].end;
+              }
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('保存データの復元に失敗しました:', e);
+      }
+      segmentMap = map;
     }
 
-    function saveSegments() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(segments));
-      renderJsonPreview();
+    function persistSegments() {
+      try {
+        const payload = {};
+        Object.keys(segmentMap).forEach(id => {
+          payload[id] = {
+            start: segmentMap[id].start,
+            end: segmentMap[id].end
+          };
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('ローカルストレージへの保存に失敗しました:', e);
+      }
     }
 
-    function formatSec(sec) {
+    // =========================================================================
+    // 3. 時間フォーマット・ユーティリティ
+    // =========================================================================
+    function formatMMSS(sec) {
       const s = Math.max(0, Math.floor(sec));
-      const mm = String(Math.floor(s / 60)).padStart(2, "0");
-      const ss = String(s % 60).padStart(2, "0");
-      return `${mm}:${ss}`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    function setMode(nextMode) {
-      state.mode = nextMode;
-      const isTune = nextMode === "tune";
-      document.getElementById("player-mode-btn").classList.toggle("active", !isTune);
-      document.getElementById("tune-mode-btn").classList.toggle("active", isTune);
-      document.getElementById("tune-workspace").classList.toggle("active", isTune);
+    function formatMMSSDecimal(sec) {
+      const safe = Math.max(0, sec);
+      const m = Math.floor(safe / 60);
+      const r = (safe % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${r}`;
     }
 
-    function buildFilterUI() {
-      const areaGroup = document.getElementById("area-group");
-      areaGroup.innerHTML = "";
-      AREAS.forEach(a => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (state.area === a ? " active" : "");
-        btn.textContent = a === "All" ? "All（全身）" : a;
-        btn.onclick = () => {
-          state.area = a;
-          const validCats = CATEGORIES_BY_AREA[a] || ["All"];
-          if (!validCats.includes(state.category)) state.category = "All";
-          buildFilterUI();
-          rebuildPlaylist(true);
-        };
-        areaGroup.appendChild(btn);
+    function formatTotalDurationText(totalSec) {
+      const rounded = Math.max(1, Math.round(totalSec));
+      const m = Math.floor(rounded / 60);
+      const s = rounded % 60;
+      if (m === 0) return `約${s}秒`;
+      if (s === 0) return `約${m}分`;
+      return `約${m}分${s}秒`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.opacity = '0';
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. デバイス判定（iOS / Android）＆「Braveで開く」ボタン
+    // =========================================================================
+    function setupBraveButton() {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (!isAndroid && !isIOS) return;
+
+      const btn = document.getElementById('open-brave-btn');
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+
+      const currentUrl = window.location.href;
+
+      btn.addEventListener('click', () => {
+        if (isAndroid) {
+          const stripped = currentUrl.replace(/^https?:\/\//i, '');
+          const playFallback = encodeURIComponent('https://play.google.com/store/apps/details?id=com.brave.browser');
+          window.location.href = `intent://${stripped}#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=${playFallback};end`;
+        } else if (isIOS) {
+          const braveUrl = `brave://open-url?url=${encodeURIComponent(currentUrl)}`;
+          document.getElementById('ios-brave-modal').classList.remove('hidden');
+          window.location.href = braveUrl;
+        }
       });
 
-      const catSelect = document.getElementById("category-select");
-      const cats = CATEGORIES_BY_AREA[state.area] || ["All"];
-      catSelect.innerHTML = "";
-      cats.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c === "All" ? "All（選択エリア内の全症状・部位）" : c;
-        if (state.category === c) opt.selected = true;
-        catSelect.appendChild(opt);
-      });
-      catSelect.onchange = (e) => {
-        state.category = e.target.value;
-        rebuildPlaylist(true);
-      };
-
-      const methodGroup = document.getElementById("method-group");
-      methodGroup.innerHTML = "";
-      METHODS.forEach(m => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (state.method === m ? " active" : "");
-        btn.textContent = m === "All" ? "All（全手法）" : m;
-        btn.onclick = () => {
-          state.method = m;
-          buildFilterUI();
-          rebuildPlaylist(true);
-        };
-        methodGroup.appendChild(btn);
+      document.getElementById('retry-ios-brave-btn').addEventListener('click', () => {
+        window.location.href = `brave://open-url?url=${encodeURIComponent(window.location.href)}`;
       });
 
-      const courseGroup = document.getElementById("course-group");
-      courseGroup.innerHTML = "";
-      COURSES.forEach(c => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (state.course === c ? " active" : "");
-        const labelMap = {
-          "Quick": "Quick（約2〜3分）",
-          "Standard": "Standard（約5〜7分）",
-          "All": "All（条件一致の全種目）"
-        };
-        btn.textContent = labelMap[c] || c;
-        btn.onclick = () => {
-          state.course = c;
-          buildFilterUI();
-          rebuildPlaylist(true);
-        };
-        courseGroup.appendChild(btn);
+      document.getElementById('close-ios-brave-modal').addEventListener('click', () => {
+        document.getElementById('ios-brave-modal').classList.add('hidden');
       });
     }
 
-    function rebuildPlaylist(autoPlay = false) {
-      let filtered = segments.filter(seg => {
-        if (state.area !== "All" && seg.area !== state.area) return false;
-        if (state.category !== "All" && seg.category !== state.category) return false;
-        if (state.method !== "All" && seg.method !== state.method) return false;
+    // =========================================================================
+    // 5. 連動プルダウン＆プレイリスト構築 ＆ UI同期
+    // =========================================================================
+    function syncCategoryDropdown() {
+      const selectEl = document.getElementById('category-select');
+      const options = CATEGORIES_BY_AREA[state.area] || ['All'];
+      if (!options.includes(state.category)) {
+        state.category = 'All';
+      }
+      selectEl.innerHTML = options.map(cat => {
+        const label = cat === 'All'
+          ? (state.area === 'All' ? 'All（全7症状・部位）' : `All（${state.area}の全症状・部位）`)
+          : cat;
+        return `<option value="${cat}" ${cat === state.category ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    }
+
+    function rebuildPlaylist(preserveId = null) {
+      const allItems = DEFAULT_SEGMENTS.map(d => segmentMap[d.id]).filter(Boolean);
+      const filtered = allItems.filter(item => {
+        if (state.area !== 'All' && item.area !== state.area) return false;
+        if (state.category !== 'All' && item.category !== state.category) return false;
+        if (state.method !== 'All' && item.method !== state.method) return false;
         return true;
       });
 
+      // 同一動画IDを連続配置して広告・バッファリングを軽減
       const grouped = [];
-      const seenVid = new Set();
+      const seenVids = new Set();
       filtered.forEach(item => {
-        if (!seenVid.has(item.videoId)) {
-          seenVid.add(item.videoId);
+        if (!seenVids.has(item.videoId)) {
+          seenVids.add(item.videoId);
           grouped.push(...filtered.filter(x => x.videoId === item.videoId));
         }
       });
 
-      if (state.course === "Quick") {
-        filtered = grouped.slice(0, 2);
-      } else if (state.course === "Standard") {
-        filtered = grouped.slice(0, 4);
+      if (state.course === 'quick') {
+        state.playlist = grouped.slice(0, 2);
+      } else if (state.course === 'standard') {
+        state.playlist = grouped.slice(0, 4);
       } else {
-        filtered = grouped;
+        state.playlist = grouped;
       }
 
-      state.playlist = filtered;
-      state.currentIndex = 0;
+      if (preserveId) {
+        const idx = state.playlist.findIndex(item => item.id === preserveId);
+        state.currentIndex = idx >= 0 ? idx : 0;
+      } else {
+        state.currentIndex = 0;
+      }
+
+      updateCourseSummary();
       renderPlaylist();
-      loadCurrentSegment(autoPlay);
+      loadCurrentSegment(false);
+    }
+
+    function updateCourseSummary() {
+      if (state.playlist.length === 0) {
+        document.getElementById('course-total-summary').textContent = '該当0種目';
+        return;
+      }
+      const totalSeconds = state.playlist.reduce((acc, item) => acc + Math.max(0.5, item.end - item.start), 0);
+      document.getElementById('course-total-summary').textContent =
+        `全${state.playlist.length}種目・${formatTotalDurationText(totalSeconds)}`;
     }
 
     function renderPlaylist() {
-      const box = document.getElementById("playlist-box");
-      document.getElementById("playlist-count").textContent = `${state.playlist.length}件`;
-      document.getElementById("summary-badge").textContent = `全${segments.length}メニュー収録`;
-      box.innerHTML = "";
-
+      const container = document.getElementById('playlist-container');
       if (state.playlist.length === 0) {
-        box.innerHTML = `<div style="padding: 12px; color: var(--muted);">条件に一致するメニューがありません。「All」を選択してお試しください。</div>`;
+        container.innerHTML = `<div class="py-6 text-center text-xs sm:text-sm text-muted">選択条件に一致するメニューがありません。「All」を選んでお試しください。</div>`;
         return;
       }
-
-      state.playlist.forEach((seg, idx) => {
-        const div = document.createElement("div");
-        div.className = "pl-item" + (idx === state.currentIndex ? " active" : "");
-        const dur = Math.max(0, seg.end - seg.start);
-        div.innerHTML = `
-          <div>
-            <div>${idx + 1}. ${seg.title}</div>
-            <div style="font-size: 0.76rem; color: var(--muted);">${seg.category} / ${seg.method}</div>
-          </div>
-          <div style="white-space: nowrap; font-size: 0.78rem; color: var(--accent);">
-            ${formatSec(seg.start)}–${formatSec(seg.end)} (${dur}秒)
-          </div>
+      container.innerHTML = state.playlist.map((item, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const duration = Math.max(1, Math.round(item.end - item.start));
+        return `
+          <button
+            type="button"
+            data-index="${idx}"
+            class="playlist-item-btn w-full text-left py-3 px-3 rounded-xl transition flex items-center justify-between gap-3 ${
+              isCurrent ? 'bg-sageLight/80' : 'hover:bg-linen/80'
+            }"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 tabular-nums ${
+                isCurrent ? 'bg-sage text-white' : 'bg-linen text-muted border border-sand'
+              }">
+                ${idx + 1}
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold truncate ${isCurrent ? 'text-sage' : 'text-ink'}">
+                  ${item.title}
+                </p>
+                <p class="text-[11px] text-muted truncate">
+                  ${item.category} ・ ${item.method}
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0 tabular-nums">
+              <span class="block text-xs font-bold text-ink">${duration}秒</span>
+              <span class="block text-[11px] text-muted">${formatMMSS(item.start)}–${formatMMSS(item.end)}</span>
+            </div>
+          </button>
         `;
-        div.onclick = () => {
-          state.currentIndex = idx;
-          renderPlaylist();
+      }).join('');
+
+      container.querySelectorAll('.playlist-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = Number(btn.dataset.index);
           loadCurrentSegment(true);
-        };
-        box.appendChild(div);
+        });
       });
     }
 
-    function loadCurrentSegment(shouldPlay = false) {
-      const seg = state.playlist[state.currentIndex];
-      const titleEl = document.getElementById("now-playing-title");
-      const metaEl = document.getElementById("now-playing-meta");
-      const startInp = document.getElementById("start-sec-input");
-      const endInp = document.getElementById("end-sec-input");
+    function syncTunerReadout(seg) {
+      if (!seg) return;
+      document.getElementById('tuner-start-formatted').textContent =
+        `${formatMMSSDecimal(seg.start)} (${seg.start.toFixed(1)}秒)`;
+      document.getElementById('tuner-end-formatted').textContent =
+        `${formatMMSSDecimal(seg.end)} (${seg.end.toFixed(1)}秒)`;
+      document.getElementById('live-range-display').textContent =
+        `${formatMMSS(seg.start)} – ${formatMMSS(seg.end)}`;
+    }
 
+    // =========================================================================
+    // 6. YouTube IFrame API 制御 ＆ シームレス区間監視
+    // =========================================================================
+    window.onYouTubeIframeAPIReady = function () {
+      const initialSeg = state.playlist[0] || DEFAULT_SEGMENTS[0];
+      const playerVars = {
+        autoplay: 0,
+        controls: 1,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        start: Math.floor(initialSeg.start)
+      };
+      if (window.location.protocol.startsWith('http')) {
+        playerVars.origin = window.location.origin;
+      }
+
+      ytPlayer = new YT.Player('youtube-player', {
+        videoId: initialSeg.videoId,
+        playerVars,
+        events: {
+          onReady: (e) => {
+            state.isPlayerReady = true;
+            state.loadedVideoId = initialSeg.videoId;
+            const iframe = e.target.getIframe();
+            if (iframe) {
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            }
+            loadCurrentSegment(false);
+            startMonitorLoop();
+          },
+          onStateChange: (e) => {
+            const btn = document.getElementById('play-pause-btn');
+            if (e.data === YT.PlayerState.PLAYING) {
+              btn.textContent = '一時停止';
+              document.getElementById('player-error-overlay').classList.add('hidden');
+            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+              btn.textContent = '再生する';
+            }
+          },
+          onError: () => {
+            const seg = state.playlist[state.currentIndex];
+            if (seg) {
+              document.getElementById('fallback-youtube-link').href =
+                `https://www.youtube.com/watch?v=${seg.videoId}&t=${Math.floor(seg.start)}s`;
+            }
+            document.getElementById('player-error-overlay').classList.remove('hidden');
+          }
+        }
+      });
+    };
+
+    function loadCurrentSegment(autoplay = false) {
+      const seg = state.playlist[state.currentIndex];
       if (!seg) {
-        titleEl.textContent = "再生対象がありません";
-        metaEl.textContent = "";
+        document.getElementById('current-step-badge').textContent = '0 / 0';
+        document.getElementById('current-title').textContent = '条件に一致する種目がありません';
         return;
       }
 
-      titleEl.textContent = seg.title;
-      metaEl.textContent = `${seg.area} ＞ ${seg.category} ＞ ${seg.method} | 区間: ${formatSec(seg.start)}〜${formatSec(seg.end)} (${seg.end - seg.start}秒)`;
-      startInp.value = seg.start;
-      endInp.value = seg.end;
+      isTransitioning = false;
+      document.getElementById('player-error-overlay').classList.add('hidden');
 
-      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
-        if (shouldPlay) {
-          ytPlayer.loadVideoById({ videoId: seg.videoId, startSeconds: seg.start, endSeconds: seg.end });
-        } else {
-          ytPlayer.cueVideoById({ videoId: seg.videoId, startSeconds: seg.start, endSeconds: seg.end });
-        }
-      }
-      startMonitor();
-    }
+      document.getElementById('current-step-badge').textContent =
+        `${state.currentIndex + 1} / ${state.playlist.length}`;
+      document.getElementById('current-category-badge').textContent = seg.category;
+      document.getElementById('current-method-badge').textContent = seg.method;
+      document.getElementById('current-title').textContent = seg.title;
+      document.getElementById('fallback-youtube-link').href =
+        `https://www.youtube.com/watch?v=${seg.videoId}&t=${Math.floor(seg.start)}s`;
 
-    function startMonitor() {
-      if (monitorTimer) clearInterval(monitorTimer);
-      monitorTimer = setInterval(() => {
-        const seg = state.playlist[state.currentIndex];
-        if (!seg || !ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
-        const cur = ytPlayer.getCurrentTime();
-        if (cur >= seg.end - 0.2) {
-          const autoNext = document.getElementById("auto-next-chk").checked;
-          if (autoNext && state.currentIndex + 1 < state.playlist.length) {
-            state.currentIndex += 1;
-            renderPlaylist();
-            loadCurrentSegment(true);
+      const duration = Math.max(0.5, seg.end - seg.start);
+      document.getElementById('segment-remaining-time').textContent = formatMMSS(duration);
+      document.getElementById('segment-progress-bar').style.width = '0%';
+      document.getElementById('live-current-time').textContent = formatMMSSDecimal(seg.start);
+
+      syncTunerReadout(seg);
+      renderPlaylist();
+
+      if (!state.isPlayerReady || !ytPlayer) return;
+
+      try {
+        if (state.loadedVideoId === seg.videoId && typeof ytPlayer.seekTo === 'function') {
+          ytPlayer.seekTo(seg.start, true);
+          if (autoplay) {
+            ytPlayer.playVideo();
           } else {
             ytPlayer.pauseVideo();
           }
-        }
-      }, 400);
-    }
-
-    function onYouTubeIframeAPIReady() {
-      const first = state.playlist[0] || segments[0];
-      ytPlayer = new YT.Player("yt-player", {
-        videoId: first.videoId,
-        playerVars: {
-          start: first.start,
-          end: first.end,
-          rel: 0,
-          playsinline: 1
-        },
-        events: {
-          onReady: () => {
-            ytReady = true;
-            startMonitor();
+        } else {
+          state.loadedVideoId = seg.videoId;
+          if (autoplay) {
+            ytPlayer.loadVideoById({ videoId: seg.videoId, startSeconds: seg.start });
+          } else {
+            ytPlayer.cueVideoById({ videoId: seg.videoId, startSeconds: seg.start });
           }
         }
-      });
+      } catch (err) {
+        console.warn('動画シークエラー:', err);
+      }
     }
 
-    document.getElementById("player-mode-btn").onclick = () => setMode("player");
-    document.getElementById("tune-mode-btn").onclick = () => setMode("tune");
+    function startMonitorLoop() {
+      if (monitorInterval) clearInterval(monitorInterval);
+      monitorInterval = setInterval(() => {
+        if (!state.isPlayerReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+        const seg = state.playlist[state.currentIndex];
+        if (!seg) return;
 
-    document.getElementById("prev-btn").onclick = () => {
-      if (state.currentIndex > 0) {
-        state.currentIndex -= 1;
-        renderPlaylist();
-        loadCurrentSegment(true);
+        const now = ytPlayer.getCurrentTime();
+        const playerState = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+
+        document.getElementById('live-current-time').textContent = formatMMSSDecimal(now);
+
+        const total = Math.max(0.5, seg.end - seg.start);
+        const remaining = Math.max(0, seg.end - now);
+        const elapsed = Math.min(total, Math.max(0, now - seg.start));
+        const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
+
+        document.getElementById('segment-remaining-time').textContent = formatMMSS(Math.ceil(remaining));
+        document.getElementById('segment-progress-bar').style.width = `${pct.toFixed(1)}%`;
+
+        if (playerState === YT.PlayerState.PLAYING && now >= seg.end && !isTransitioning) {
+          isTransitioning = true;
+          const autoAdvance = document.getElementById('auto-advance-checkbox').checked;
+          if (autoAdvance && state.currentIndex + 1 < state.playlist.length) {
+            state.currentIndex += 1;
+            loadCurrentSegment(true);
+          } else if (!autoAdvance && state.currentIndex + 1 < state.playlist.length) {
+            state.currentIndex += 1;
+            loadCurrentSegment(false);
+          } else {
+            ytPlayer.pauseVideo();
+            showToast('コースの全種目が完了しました！お疲れさまでした');
+            isTransitioning = false;
+          }
+        }
+      }, 200);
+    }
+
+    // =========================================================================
+    // 7. 秒数微調整（並置レイアウト切替・ステップ調整・保存・初期化）
+    // =========================================================================
+    function toggleTunerMode() {
+      state.isTunerOpen = !state.isTunerOpen;
+      const workspace = document.getElementById('workspace-container');
+      const playerCol = document.getElementById('player-column');
+      const tunerPanel = document.getElementById('tuner-panel');
+      const toggleBtn = document.getElementById('toggle-tuner-btn');
+      const toggleLabel = document.getElementById('toggle-tuner-label');
+
+      if (state.isTunerOpen) {
+        workspace.classList.remove('space-y-5');
+        workspace.classList.add('tuner-workspace-active');
+        playerCol.classList.add('tuner-video-sticky');
+        tunerPanel.classList.remove('hidden');
+        toggleBtn.classList.remove('bg-linen', 'text-ink');
+        toggleBtn.classList.add('bg-sage', 'text-white', 'border-sage');
+        toggleLabel.textContent = '微調整を閉じる';
+      } else {
+        workspace.classList.remove('tuner-workspace-active');
+        workspace.classList.add('space-y-5');
+        playerCol.classList.remove('tuner-video-sticky');
+        tunerPanel.classList.add('hidden');
+        toggleBtn.classList.remove('bg-sage', 'text-white', 'border-sage');
+        toggleBtn.classList.add('bg-linen', 'text-ink');
+        toggleLabel.textContent = '秒数微調整';
       }
-    };
+    }
 
-    document.getElementById("next-btn").onclick = () => {
-      if (state.currentIndex + 1 < state.playlist.length) {
-        state.currentIndex += 1;
-        renderPlaylist();
-        loadCurrentSegment(true);
-      }
-    };
-
-    document.getElementById("replay-btn").onclick = () => {
-      loadCurrentSegment(true);
-    };
-
-    document.getElementById("brave-btn").onclick = () => {
-      const seg = state.playlist[state.currentIndex] || segments[0];
-      const ytUrl = `https://www.youtube.com/watch?v=${seg.videoId}&t=${seg.start}s`;
-      const braveIntent = `intent://www.youtube.com/watch?v=${seg.videoId}&t=${seg.start}s#Intent;scheme=https;package=com.brave.browser;end`;
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      window.open(isAndroid ? braveIntent : ytUrl, "_blank", "noopener");
-    };
-
-    document.getElementById("apply-sec-btn").onclick = () => {
+    function applySegmentUpdate(newStart, newEnd, seekPosition = null) {
       const seg = state.playlist[state.currentIndex];
       if (!seg) return;
-      const newStart = Math.max(0, parseInt(document.getElementById("start-sec-input").value, 10) || 0);
-      const newEnd = Math.max(newStart + 1, parseInt(document.getElementById("end-sec-input").value, 10) || (newStart + 30));
-      seg.start = newStart;
-      seg.end = newEnd;
-      const masterIdx = segments.findIndex(x => x.id === seg.id);
-      if (masterIdx >= 0) {
-        segments[masterIdx].start = newStart;
-        segments[masterIdx].end = newEnd;
-      }
-      saveSegments();
+
+      const roundedStart = Math.max(0, Math.round(newStart * 10) / 10);
+      const roundedEnd = Math.max(roundedStart + 0.5, Math.round(newEnd * 10) / 10);
+
+      seg.start = roundedStart;
+      seg.end = roundedEnd;
+      segmentMap[seg.id].start = roundedStart;
+      segmentMap[seg.id].end = roundedEnd;
+
+      persistSegments();
+      syncTunerReadout(seg);
+      updateCourseSummary();
       renderPlaylist();
-      loadCurrentSegment(true);
-      document.getElementById("tune-status").textContent = `保存済 (${newStart}s〜${newEnd}s)`;
-    };
 
-    document.getElementById("reset-sec-btn").onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      segments = structuredClone(DEFAULT_SEGMENTS);
-      renderJsonPreview();
-      rebuildPlaylist(false);
-      document.getElementById("tune-status").textContent = "初期値に復元しました";
-    };
-
-    document.getElementById("copy-json-btn").onclick = async () => {
-      const text = JSON.stringify(segments, null, 2);
-      try {
-        await navigator.clipboard.writeText(text);
-        document.getElementById("tune-status").textContent = "調整済みJSONをクリップボードにコピーしました";
-      } catch (e) {
-        document.getElementById("json-preview").style.display = "block";
-        document.getElementById("tune-status").textContent = "下のプレビューから手動コピーしてください";
+      if (seekPosition !== null && state.isPlayerReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(seekPosition, true);
       }
-    };
-
-    document.getElementById("toggle-json-btn").onclick = () => {
-      const pre = document.getElementById("json-preview");
-      pre.style.display = pre.style.display === "none" ? "block" : "none";
-      renderJsonPreview();
-    };
-
-    function renderJsonPreview() {
-      document.getElementById("json-preview").textContent = JSON.stringify(segments, null, 2);
     }
 
-    buildFilterUI();
-    rebuildPlaylist(false);
-    renderJsonPreview();
+    // =========================================================================
+    // 8. イベントリスナー登録
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeSegments();
+      setupBraveButton();
+      syncCategoryDropdown();
+      rebuildPlaylist();
+
+      // 1. エリア切替
+      document.querySelectorAll('.area-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.area = btn.dataset.area;
+          document.querySelectorAll('.area-btn').forEach(b => {
+            const active = b.dataset.area === state.area;
+            b.className = `area-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm border transition ${
+              active ? 'font-bold bg-sage text-white border-sage' : 'font-medium bg-linen text-ink border-sand hover:border-sage'
+            }`;
+          });
+          syncCategoryDropdown();
+          rebuildPlaylist();
+        });
+      });
+
+      // 2. 症状・部位プルダウン切替
+      document.getElementById('category-select').addEventListener('change', (e) => {
+        state.category = e.target.value;
+        rebuildPlaylist();
+      });
+
+      // 3. 手法切替
+      document.querySelectorAll('.method-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.method = btn.dataset.method;
+          document.querySelectorAll('.method-btn').forEach(b => {
+            const active = b.dataset.method === state.method;
+            b.className = `method-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm border transition ${
+              active ? 'font-bold bg-sage text-white border-sage' : 'font-medium bg-linen text-ink border-sand hover:border-sage'
+            }`;
+          });
+          rebuildPlaylist();
+        });
+      });
+
+      // 4. コース切替（Quick / Standard / All）
+      document.querySelectorAll('.course-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.course = btn.dataset.course;
+          document.querySelectorAll('.course-btn').forEach(b => {
+            const active = b.dataset.course === state.course;
+            b.className = `course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm border transition ${
+              active ? 'font-bold bg-sage text-white border-sage' : 'font-medium bg-linen text-ink border-sand hover:border-sage'
+            }`;
+          });
+          rebuildPlaylist();
+        });
+      });
+
+      // 再生 / 一時停止 / 前へ / 次へ
+      document.getElementById('play-pause-btn').addEventListener('click', () => {
+        if (!state.isPlayerReady || !ytPlayer) return;
+        const st = ytPlayer.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) {
+          ytPlayer.pauseVideo();
+        } else {
+          ytPlayer.playVideo();
+        }
+      });
+
+      document.getElementById('prev-btn').addEventListener('click', () => {
+        if (state.playlist.length === 0) return;
+        state.currentIndex = (state.currentIndex - 1 + state.playlist.length) % state.playlist.length;
+        loadCurrentSegment(true);
+      });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        if (state.playlist.length === 0) return;
+        state.currentIndex = (state.currentIndex + 1) % state.playlist.length;
+        loadCurrentSegment(true);
+      });
+
+      // 秒数微調整モード切替
+      document.getElementById('toggle-tuner-btn').addEventListener('click', toggleTunerMode);
+
+      // 微調整ステップボタン（-5s〜+5s）
+      document.querySelectorAll('.tune-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const seg = state.playlist[state.currentIndex];
+          if (!seg) return;
+          const target = btn.dataset.target;
+          const delta = Number(btn.dataset.delta);
+
+          if (target === 'start') {
+            const nextStart = Math.max(0, seg.start + delta);
+            const nextEnd = Math.max(nextStart + 1, seg.end);
+            applySegmentUpdate(nextStart, nextEnd, nextStart);
+          } else {
+            const nextEnd = Math.max(seg.start + 1, seg.end + delta);
+            applySegmentUpdate(seg.start, nextEnd, Math.max(seg.start, nextEnd - 3));
+          }
+        });
+      });
+
+      // 現在位置を開始秒・終了秒にセット
+      document.getElementById('set-start-now-btn').addEventListener('click', () => {
+        if (!state.isPlayerReady || !ytPlayer) return;
+        const seg = state.playlist[state.currentIndex];
+        if (!seg) return;
+        const now = Math.round(ytPlayer.getCurrentTime() * 10) / 10;
+        applySegmentUpdate(now, Math.max(now + 5, seg.end));
+        showToast(`開始秒を ${formatMMSSDecimal(now)} にセットしました`);
+      });
+
+      document.getElementById('set-end-now-btn').addEventListener('click', () => {
+        if (!state.isPlayerReady || !ytPlayer) return;
+        const seg = state.playlist[state.currentIndex];
+        if (!seg) return;
+        const now = Math.round(ytPlayer.getCurrentTime() * 10) / 10;
+        if (now <= seg.start + 0.5) {
+          showToast('終了秒は開始秒より後に設定してください');
+          return;
+        }
+        applySegmentUpdate(seg.start, now);
+        showToast(`終了秒を ${formatMMSSDecimal(now)} にセットしました`);
+      });
+
+      // テスト再生ボタン
+      document.getElementById('test-start-btn').addEventListener('click', () => {
+        loadCurrentSegment(true);
+      });
+
+      document.getElementById('test-end-preview-btn').addEventListener('click', () => {
+        const seg = state.playlist[state.currentIndex];
+        if (!seg || !state.isPlayerReady || !ytPlayer) return;
+        const previewPos = Math.max(seg.start, seg.end - 5);
+        ytPlayer.seekTo(previewPos, true);
+        ytPlayer.playVideo();
+      });
+
+      // 「初期値に戻す」（現在の種目のみ）
+      document.getElementById('reset-current-btn').addEventListener('click', () => {
+        const seg = state.playlist[state.currentIndex];
+        if (!seg) return;
+        const def = DEFAULT_SEGMENTS.find(d => d.id === seg.id);
+        if (!def) return;
+        applySegmentUpdate(def.start, def.end, def.start);
+        showToast('この種目の秒数を初期値に戻しました');
+      });
+
+      // 「設定データをコピー」
+      document.getElementById('copy-config-btn').addEventListener('click', () => {
+        const exportList = DEFAULT_SEGMENTS.map(d => {
+          const cur = segmentMap[d.id] || d;
+          return {
+            id: cur.id,
+            title: cur.title,
+            videoId: cur.videoId,
+            start: cur.start,
+            end: cur.end
+          };
+        });
+        const jsonText = JSON.stringify(exportList, null, 2);
+        const ta = document.createElement('textarea');
+        ta.value = jsonText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('全区間の設定データをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // 全区間初期化モーダル（OK / NO）
+      const resetAllModal = document.getElementById('reset-all-modal');
+      document.getElementById('reset-all-trigger-btn').addEventListener('click', () => {
+        resetAllModal.classList.remove('hidden');
+      });
+      document.getElementById('reset-all-no-btn').addEventListener('click', () => {
+        resetAllModal.classList.add('hidden');
+      });
+      document.getElementById('reset-all-ok-btn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        const currentId = state.playlist[state.currentIndex] ? state.playlist[state.currentIndex].id : null;
+        initializeSegments();
+        rebuildPlaylist(currentId);
+        resetAllModal.classList.add('hidden');
+        showToast('全区間の調整データを初期値に戻しました');
+      });
+    });
   </script>
 </body>
 </html>
