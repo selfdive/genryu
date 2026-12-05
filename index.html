@@ -28,14 +28,14 @@
       theme: {
         extend: {
           colors: {
-            linen: '#F7F5F0',
-            card: '#FFFFFF',
-            sand: '#E4E0D8',
-            sage: '#4A6B5D',
-            sageDark: '#3B574B',
-            sageLight: '#EBF0ED',
-            ink: '#2C2A27',
-            muted: '#6E6A63'
+            linen: '#E4EDF5',
+            card: '#F7FAFD',
+            sand: '#BDD0E2',
+            sage: '#153657',
+            sageDark: '#0C233B',
+            sageLight: '#D8E5F2',
+            ink: '#102235',
+            muted: '#46607A'
           }
         }
       }
@@ -86,30 +86,30 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F7F5F0;
+      background: #E4EDF5;
     }
     ::-webkit-scrollbar-thumb {
-      background: #D4CFC5;
+      background: #96B1CA;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #4A6B5D;
+      background: #153657;
     }
   </style>
 </head>
 <body class="bg-linen text-ink antialiased min-h-screen flex flex-col selection:bg-sageLight selection:text-sage">
 
-  <!-- ヘッダー -->
-  <header class="bg-card/90 backdrop-blur-sm border-b border-sand sticky top-0 z-40">
+  <!-- ヘッダー（深い北欧ネイビーで全体を引き締め） -->
+  <header class="bg-sage/95 backdrop-blur-sm border-b border-sageDark sticky top-0 z-40 text-white shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- 左側：アプリロゴ・タイトル -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-2.5 4-6 6.5-6 10.5a6 6 0 0012 0C18 9.5 14.5 7 12 3z" />
           </svg>
         </div>
-        <h1 class="font-serif-title text-lg sm:text-xl font-bold tracking-wide text-ink truncate">
+        <h1 class="font-serif-title text-lg sm:text-xl font-bold tracking-wide text-white truncate">
           GENRYU Flow Player
         </h1>
       </div>
@@ -119,9 +119,9 @@
         <button
           id="toggle-tuner-btn"
           type="button"
-          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-sand bg-linen text-ink hover:border-sage transition flex items-center gap-1.5"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-white/30 bg-white/10 text-white hover:bg-white/20 transition flex items-center gap-1.5"
         >
-          <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
           </svg>
           <span id="toggle-tuner-label">秒数微調整</span>
@@ -131,7 +131,7 @@
         <button
           id="open-brave-btn"
           type="button"
-          class="hidden px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-sage text-white hover:bg-sageDark transition items-center gap-1.5"
+          class="hidden px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-sage hover:bg-sageLight transition items-center gap-1.5"
           title="広告ブロック対応のBraveブラウザで開く"
         >
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -230,7 +230,7 @@
           </div>
 
           <!-- 16:9 YouTube IFrame 埋め込み枠 -->
-          <div class="relative w-full aspect-video bg-stone-900">
+          <div class="relative w-full aspect-video bg-slate-900">
             <div id="youtube-player" class="w-full h-full"></div>
 
             <!-- 埋め込み制限・エラー時のフォールバックオーバーレイ -->
@@ -288,7 +288,7 @@
                   id="auto-advance-checkbox"
                   type="checkbox"
                   checked
-                  class="w-4 h-4 rounded border-sand text-sage focus:ring-sage accent-[#4A6B5D]"
+                  class="w-4 h-4 rounded border-sand text-sage focus:ring-sage accent-[#153657]"
                 >
                 <span>次の種目へ自動再生</span>
               </label>
@@ -975,16 +975,16 @@
         workspace.classList.add('tuner-workspace-active');
         playerCol.classList.add('tuner-video-sticky');
         tunerPanel.classList.remove('hidden');
-        toggleBtn.classList.remove('bg-linen', 'text-ink');
-        toggleBtn.classList.add('bg-sage', 'text-white', 'border-sage');
+        toggleBtn.classList.remove('bg-white/10', 'text-white', 'border-white/30', 'hover:bg-white/20');
+        toggleBtn.classList.add('bg-white', 'text-sage', 'border-white', 'font-bold');
         toggleLabel.textContent = '微調整を閉じる';
       } else {
         workspace.classList.remove('tuner-workspace-active');
         workspace.classList.add('space-y-5');
         playerCol.classList.remove('tuner-video-sticky');
         tunerPanel.classList.add('hidden');
-        toggleBtn.classList.remove('bg-sage', 'text-white', 'border-sage');
-        toggleBtn.classList.add('bg-linen', 'text-ink');
+        toggleBtn.classList.remove('bg-white', 'text-sage', 'border-white', 'font-bold');
+        toggleBtn.classList.add('bg-white/10', 'text-white', 'border-white/30', 'hover:bg-white/20');
         toggleLabel.textContent = '秒数微調整';
       }
     }
